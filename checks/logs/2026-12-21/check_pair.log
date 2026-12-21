@@ -1,0 +1,5 @@
+check_pair.g -- GAP 4.16.1, SmallGrp 1.7.0
+STEP 1 identifiers of G_B and H_B for B = C_3: [ [ 288, 610 ], [ 288, 621 ] ]: true
+STEP 2 bijections f_t, t = 0..11, commute with the t-th power map: true
+STEP 3 values r(w^2) on S, with multiplicities: [ [ 20, 2 ] ] and [ [ 8, 2 ] ]; no bijection commutes with squares and cubes: true
+PAIR RESULT: PASS

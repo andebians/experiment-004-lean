@@ -1,0 +1,689 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,url,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}\newtheorem{question}[theorem]{Question}
+\emergencystretch=2.5em
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\F}{\mathbb F}
+\newcommand{\ord}{\operatorname{ord}}
+\newcommand{\ou}{\mathcal O}
+\newcommand{\sg}{\mathrm{SmallGroup}}
+\newcommand{\repo}{\url{https://github.com/andebians/experiment-004-lean}}
+\title{Two groups of order 288 with isomorphic power-map digraphs\\ but no simultaneous power-preserving bijection}
+\author{Andreas Bernhard\\[2pt]\small Independent Researcher\thanks{Text, proofs and programs were generated primarily by AI systems under human direction. No human expert has reviewed them. See the statement on the use of AI before the references.}}
+\date{December 2026}
+\begin{document}\maketitle
+
+\begin{abstract}
+For a finite group $G$ and an integer $t$, let $\Gamma_t(G)$ be the functional digraph of $x\mapsto x^t$ on $G$. Fernandes, Qureshi, Reis and Ribas asked whether two groups with $\Gamma_t(G)\cong\Gamma_t(H)$ for every $t$ always admit a single bijection $f:G\to H$ with $f(x^t)=f(x)^t$ for all $x$ and $t$. A pair of order $4374$ found by the-omega-institute shows that they do not. We call such pairs separating and study where they occur. For every abelian group $B$ of odd order $m>1$ we construct a separating pair of order $32m^2$ for which already two power maps, one of them squaring, admit no common bijection; $B=C_3$ gives a pair of order $288$. A second family, of order $q\,r^7$ for every odd prime power $r$ and prime $q\mid r-1$, generalises the known example and yields separating pairs of odd order. Conversely, for semidirect products $A\rtimes B$ with $A$ abelian, $B$ cyclic and $\gcd(|A|,|B|)=1$, equality of the multisets of element orders already gives a simultaneous bijection. These results have written proofs, and the first family is verified in Lean~4 for cyclic $B$, without the statement on two maps. With computer assistance we also show that $288$ is the smallest order of a separating pair. This lower bound combines written lemmas with a certificate checked in GAP. It assumes the correctness of GAP and the completeness of its library of small groups, and it is not part of the Lean verification.
+\end{abstract}
+
+\section{Introduction and results}
+\subsection{The question}
+Throughout, groups are finite. For each prime $p$, a $p$-element has order $p^j$ for some $j\ge0$. The primary elements are the elements of prime-power order together with the identity, which counts as a $p$-element for every $p$. For a group $G$ let $\ou(G)$ be the multiset of element orders, and for $t\in\Z$ let $\Gamma_t(G)$ be the digraph with vertex set $G$ and edges $x\to x^t$.
+Following \cite{FQRR}, write
+\begin{itemize}
+\item $G\sim_2H$ if there is a bijection $f:G\to H$ with $f(x^t)=f(x)^t$ for all $x\in G$, $t\in\Z$;
+\item $G\sim_5H$ if $\Gamma_t(G)\cong\Gamma_t(H)$ for every $t\in\Z$, that is, if for every $t$ there is a bijection $f_t:G\to H$ with $f_t(x^t)=f_t(x)^t$ for all $x$;
+\item $G\sim_6H$ if $\ou(G)=\ou(H)$.
+\end{itemize}
+Clearly $\sim_2\Rightarrow\sim_5$, and $\sim_5\Rightarrow\sim_6$ (Lemma~\ref{lem:ou}).
+By \cite[Theorem~1.7]{FQRR}, $\sim_2$ coincides with isomorphism of the digraphs of cyclic subgroups ($\sim_3$) and with isomorphism of power graphs ($\sim_4$); by \cite[Theorem~1.8]{FQRR}, $\sim_5$ implies $\sim_2$ for nilpotent groups.
+Problem~6.1 of \cite{FQRR} asks whether there are groups with $G\sim_5H$ and $G\not\sim_2H$.
+We call such a pair \emph{separating}.
+A separating pair consists of two groups with non-isomorphic power graphs all of whose power-map digraphs are isomorphic.
+The opposite question, whether two groups with isomorphic power graphs can have non-isomorphic graphs of some power map, was asked by Larson \cite[Question~1]{Lar} and is answered in the negative by \cite[Theorem~1.7]{FQRR}.
+In the notation of \cite{FQRR}, where $P_j$ is the partition of the isomorphism classes of finite groups induced by $\sim_j$, that theorem states $P_1<P_2=P_3=P_4\le P_5<P_6$; one separating pair shows $P_4<P_5$, so that exactly four of the six partitions are different.
+
+\subsection{Results}
+\begin{theorem}[first family]\label{thm:A}
+Let $B$ be an abelian group of odd order $m>1$, and let $G_B$ and $H_B$ be the groups of order $32m^2$ defined in Section~\ref{sec:A}.
+\begin{enumerate}
+\item[(a)] $\Gamma_t(G_B)\cong\Gamma_t(H_B)$ for every $t\in\Z$.
+\item[(b)] Let $u$ be an odd integer divisible by $\exp B$, for example $u=\exp B$. There is no bijection $f:G_B\to H_B$ with $f(x^2)=f(x)^2$ and $f(x^u)=f(x)^u$ for all $x$. In particular $G_B\not\sim_2H_B$.
+\item[(c)] $G_B$ and $H_B$ are metabelian and supersolvable, they have no non-trivial direct factor of odd order, and the pair $(G_B,H_B)$ is not of the form $(G'\times C,H'\times C)$ with $(G',H')$ separating, $|C|>1$ and $\gcd(|G'|,|C|)=1$.
+\item[(d)] For $B=C_3$, $G_B\cong\sg(288,610)$ and $H_B\cong\sg(288,621)$ in the GAP SmallGroups library.
+\end{enumerate}
+\end{theorem}
+Parts (a)--(c) are proved in Section~\ref{sec:A}; part (d) is a GAP computation.
+Part (c) shows that the family does not arise from a smaller separating pair by the trivial device of multiplying both groups by a group of coprime order \cite[Theorems~2.9 and~2.11]{FQRR}.
+
+\begin{theorem}[second family]\label{thm:B}
+Let $\F$ be a finite field of odd order $r$ and $q$ a prime dividing $r-1$.
+The groups $S_0$, $S_1$ of order $q\,r^7$ defined in Section~\ref{sec:B} satisfy $S_0\sim_5S_1$ and $S_0\not\sim_2S_1$.
+For $r=3$, $q=2$ they are the two groups of order $4374$ of \cite{Tru}.
+\end{theorem}
+
+\begin{corollary}\label{cor:primes}
+\begin{enumerate}
+\item[(i)] For any two distinct primes $p,q$ there is a separating pair whose order is divisible by $p$ and $q$ and by no other prime.
+\item[(ii)] There are separating pairs of odd order, for instance of order $3\cdot7^7=2\,470\,629$.
+\item[(iii)] For every finite set $\pi$ of at least two primes there is a separating pair whose order has exactly the prime divisors in $\pi$.
+\end{enumerate}
+\end{corollary}
+
+\begin{theorem}[classes without separating pairs]\label{thm:C}
+\begin{enumerate}
+\item[(i)] Let $G=A\rtimes B$ and $H=A'\rtimes B'$ with $A,A'$ abelian, $B,B'$ cyclic and $\gcd(|A|,|B|)=\gcd(|A'|,|B'|)=1$. If $\ou(G)=\ou(H)$, then $G\sim_2H$.
+\item[(ii)] Let all Sylow subgroups of $G$ be cyclic and let $H$ be any group with $\ou(H)=\ou(G)$. Then $G\sim_2H$.
+\item[(iii)] No separating pair has squarefree order.
+\item[(iv)] If every element of $G$ has prime power order and $G\sim_5H$, then $G\sim_2H$.
+\end{enumerate}
+\end{theorem}
+So on the classes in (i) and (ii) the relations $\sim_2,\dots,\sim_6$ all coincide.
+This bears on Problem~6.4 of \cite{FQRR}, which asks for classes of groups on which more of the relations coincide, and on Problem~6.3, which concerns non-isomorphic groups with $\sim_2$. For example, the two groups $(C_5\times C_{13})\rtimes C_4$ of order $260$ with faithful action on both factors, $\sg(260,9)$ and $\sg(260,10)$, are not isomorphic and satisfy $\sim_2$, and so do the two groups $(C_7\times C_{13})\rtimes C_3$ of squarefree order $273$ with non-trivial action on both factors, $\sg(273,3)$ and $\sg(273,4)$. Below order $288$ the non-isomorphic pairs covered by part (i) occur at the orders $100$, $147$, $200$, $260$ and $273$.
+
+\begin{theorem}[minimality; computer-assisted]\label{thm:min}
+There is no separating pair of order less than $288$.
+\end{theorem}
+The proof (Section~\ref{sec:min}) combines three short lemmas with a certificate for the $3475$ non-nilpotent groups of non-prime-power order below $288$. It assumes that GAP and the verifier compute correctly and that the SmallGroups library is complete for these orders.
+
+The mechanism behind both families is described by the following criterion, proved in Section~\ref{sec:prelim}.
+\begin{proposition}\label{prop:crit}
+$G\sim_2H$ if and only if there is a bijection $f$ from the set of elements of prime power order of $G$ onto that of $H$ such that $f(x^t)=f(x)^t$ for all $t$, and such that two elements $x,y$ of coprime orders commute if and only if $f(x),f(y)$ commute.
+\end{proposition}
+Thus $\sim_2$ records, besides the power structure on the elements of prime power order, the complete incidence structure ``$x$ commutes with $y$'' between elements of coprime orders.
+By Lemma~\ref{lem:gamma} below, $\Gamma_t$ records only the cycles of $x\mapsto x^t$ on the elements of order prime to $t$ and, for each such element $y$, the isomorphism type of the tree formed by the elements of $C_G(y)$ whose order divides a power of $t$. Apart from the cycles, nothing ties together the trees of different elements $y$, or the digraphs for different $t$. The two families exploit these two kinds of freedom (Remark~\ref{rem:mech} and Proposition~\ref{prop:B2}).
+
+\subsection{Kinds of evidence}\label{sec:evidence}
+The statements of this article rest on evidence of four different kinds, listed in Table~\ref{tab:evidence}. They must be kept apart: none inherits the status of another. In particular, the Lean theorem says nothing about minimality or about catalogue numbers, and the search up to order $500$ supports no theorem.
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}p{0.40\textwidth}p{0.55\textwidth}@{}}
+\toprule
+Statement & Evidence\\
+\midrule
+\multicolumn{2}{@{}l}{\emph{1. Written proof; for cyclic $B$ also a Lean theorem}}\\[2pt]
+Theorem~\ref{thm:A}(a) and $G_B\not\sim_2H_B$ & Section~\ref{sec:A} for all $B$; Lean~4 for $B=\Z/m$ (Section~\ref{sec:lean})\\[2pt]
+\multicolumn{2}{@{}l}{\emph{2. Written proof only, with finite checks that are not part of the proof}}\\[2pt]
+Theorem~\ref{thm:A}(b), two exponents & Section~\ref{sec:A}; computed for $B=\Z/m$, $m\in\{3,5,7,9,15\}$, and $B=C_3^2$\\
+Theorem~\ref{thm:A}(c), Corollary~\ref{cor:primes} & Sections~\ref{sec:A} and~\ref{sec:B}\\
+Theorem~\ref{thm:B} & Section~\ref{sec:B}; computed for $(r,q)=(3,2),(5,2),(7,3)$\\
+Theorem~\ref{thm:C} & Section~\ref{sec:C}; construction run for all $\Z/a\rtimes\Z/b$ with $ab\le400$\\[2pt]
+\multicolumn{2}{@{}l}{\emph{3. Finite computation in GAP with the SmallGroups library}}\\[2pt]
+Theorem~\ref{thm:min}, orders below $288$ & written lemmas and a certificate checked by a GAP program (Section~\ref{sec:min})\\
+Theorem~\ref{thm:A}(d), catalogue numbers & \texttt{IdGroup} applied to the presentations\\[2pt]
+\multicolumn{2}{@{}l}{\emph{4. Exploratory search, no theorem}}\\[2pt]
+Pairs up to order $500$; groups $\F_p^n\rtimes C_2^k$ & Appendix~\ref{sec:500}\\
+\bottomrule
+\end{tabular}
+\caption{Statements and evidence.}\label{tab:evidence}
+\end{table}
+
+All programs, certificates and transcripts are in the repository \repo. Its \texttt{README.md} gives one command for the pair of order $288$, one for the complete lower-bound computation and one for the Lean proof, with the expected output. The certXiv record of this article names the exact commit. File names below refer to this repository.
+
+\subsection{Earlier work}\label{sec:prior}
+\paragraph{Problem~6.1.}
+The first separating pair that we know of is due to the-omega-institute. The note \cite{Tru}, merged into a public repository on 2 November 2026, constructs two groups of order $4374=2\cdot3^7$. Its Theorem~1.3 states that they are separating and that no bijection preserves both squares and cubes. The construction uses groups of bilinear maps as in \cite[(3.1)]{Wil}. A Lean~4 proof \cite{TruLean} followed on 19 November 2026; its final statement asserts that both groups have $4374$ elements, that for every integer $m$ some bijection commutes with the $m$-th power map, and that no bijection commutes with squares and cubes. We read this statement and did not build the project.
+
+The same group had searched small orders. The record \cite{TruIssue}, last edited on 18 September 2026, reports a complete comparison of the pairs of non-nilpotent groups of equal order in the GAP catalogue, first for orders at most $128$ and then for orders $129$ to $192$, without a separating pair. It excludes nilpotent and mixed pairs from the enumeration; for these see \cite[Theorem~1.8]{FQRR} and Lemma~\ref{lem:nilp}. Section~\ref{sec:min} compares its counts with ours.
+
+Hence the existence of separating pairs, the sufficiency of two exponents for the pair of order $4374$, and the absence of separating pairs up to order $192$ were known before this work. We found no earlier infinite family, no example of order below $4374$, and no treatment of the orders $193$ to $287$. Our searches (arXiv, the web and GitHub, 8 and 9 December 2026) had no access to MathSciNet or zbMATH, so these statements describe what we found and are not claims of priority.
+\paragraph{Auxiliary results.}
+Several auxiliary statements are known and are proved here only to keep the article self-contained.
+Lemma~\ref{lem:ou} is \cite[Theorem~1.3]{FR}, as cited in \cite{FQRR}.
+Lemma~\ref{lem:nilp} is attributed to \cite{FR} in \cite{FQRR} and is \cite[Theorem~3.1]{MS}.
+Lemma~\ref{lem:tree} is essentially \cite[Lemma~4.3 and Corollary~4.4]{FQRR}, which are stated for arbitrary finite groups: from the same hypothesis, Corollary~4.4 concludes that the digraphs of cyclic $p$-subgroups are isomorphic, which amounts to the conclusion of Lemma~\ref{lem:tree} by the argument for $\sim_3\Rightarrow\sim_2$. With \cite[Lemma~4.1]{FQRR} they also give Theorem~\ref{thm:C}(iv), which is therefore not new.
+Proposition~\ref{prop:nil} is \cite[Theorem~1.8]{FQRR} if both groups are nilpotent; that theorem is stated for the class of nilpotent groups, and for an arbitrary second group one also uses Lemmas~\ref{lem:ou} and~\ref{lem:nilp}.
+In Lemma~\ref{lem:gamma}, part~(ii) is contained in \cite[Lemma~1]{Lar}, and part~(iii) is \cite[Proposition~2.11 and Corollary~2.12]{QR} when $y$ centralises all $t$-singular elements, in particular when $y$ is central; the general case follows by applying this to $C_G(y)$.
+Proposition~\ref{prop:crit} extends \cite[Proposition~2.12]{FQRR} from nilpotent groups to all finite groups.
+We did not find Proposition~\ref{prop:crit} or the general form of Lemma~\ref{lem:gamma}(iii) in print, but both are elementary. We had no access to \cite{FR} and rely on its description in \cite{FQRR}.
+\paragraph{Conformal groups.}
+Groups with the same multiset of element orders are called conformal.
+Scapellato (1988, cited in \cite{MS}) and Mirzargar and Scapellato \cite{MS} study the orders $n$ for which any two conformal groups of order $n$, respectively any two groups of order $n$ with isomorphic power graphs, are isomorphic.
+Theorem~\ref{thm:C}(i)--(iii) says that on the classes considered there, in particular for squarefree order, conformal groups have isomorphic power graphs.
+We found no statement of this; the classification of the groups with cyclic Sylow subgroups that it uses is classical (H\"older, Burnside, Zassenhaus; \cite[10.1.10]{Rob}).
+
+\section{Preliminaries}\label{sec:prelim}
+A bijection $f:G\to H$ is \emph{power-preserving} if $f(x^t)=f(x)^t$ for all $x\in G$ and $t\in\Z$.
+\begin{lemma}\label{lem:basic}
+Let $f:G\to H$ be a bijection and $T\subseteq\Z$ a set with $f(x^t)=f(x)^t$ for all $x$ and all $t\in T$.
+\begin{enumerate}
+\item[(i)] For $t\in T$ and $w\in G$, $f$ maps $\{x:x^t=w\}$ bijectively onto $\{y:y^t=f(w)\}$.
+\item[(ii)] If $T=\Z$, then $f(1)=1$, $f$ preserves element orders, and $f^{-1}$ is power-preserving.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(i) If $x^t=w$ then $f(x)^t=f(x^t)=f(w)$. Conversely, if $f(x)^t=f(w)$ then $f(x^t)=f(w)$, so $x^t=w$ by injectivity. As $f$ is onto, every $y$ with $y^t=f(w)$ is of the form $f(x)$.
+(ii) $f(1)=f(x^0)=f(x)^0=1$, and $x^t=1\iff f(x)^t=1$ by injectivity. For $y=f(x)$, $f^{-1}(y^t)=f^{-1}(f(x^t))=x^t=f^{-1}(y)^t$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:crit}]
+Let $F:G\to H$ be power-preserving. It preserves orders, so it restricts to a bijection $f$ between the sets of elements of prime power order.
+If $x,y$ commute and have coprime orders, then $x=(xy)^a$ and $y=(xy)^b$ for suitable $a,b$, so $f(x)=F(xy)^a$ and $f(y)=F(xy)^b$ commute.
+The converse follows by applying this to $F^{-1}$.
+
+Conversely let $f$ be as in the statement. As in Lemma~\ref{lem:basic}, $f(1)=1$ and $f$, $f^{-1}$ preserve orders.
+Every $x\in G$ is the product of its primary components $x_p$ (one for each prime $p$), which are powers of $x$, commute pairwise and have pairwise coprime prime power orders.
+Hence the elements $f(x_p)$ commute pairwise, and we may define $F(x)=\prod_pf(x_p)$; its $p$-component is $f(x_p)$.
+The same construction with $f^{-1}$ gives the inverse map, so $F$ is a bijection, and
+$F(x^t)=\prod_pf(x_p^t)=\prod_pf(x_p)^t=F(x)^t$.
+\end{proof}
+
+For $t\in\Z$ call $x\in G$ \emph{$t$-regular} if $\gcd(\ord x,t)=1$, and \emph{$t$-singular} if every prime divisor of $\ord x$ divides $t$.
+For a subgroup $C$ let $T_t(C)$ be the rooted tree on the $t$-singular elements of $C$ with root $1$ and edges $u\to u^t$ for $u\ne1$.
+\begin{lemma}[structure of $\Gamma_t$]\label{lem:gamma}
+\begin{enumerate}
+\item[(i)] Every $x\in G$ is uniquely a product $x=yu=uy$ with $y$ $t$-regular and $u$ $t$-singular; $y$ and $u$ are powers of $x$.
+\item[(ii)] The periodic points of $x\mapsto x^t$ are the $t$-regular elements, and the cycle through $y$ has length the multiplicative order of $t$ modulo $\ord y$. Here the multiplicative order of every integer modulo $1$ is $1$, so the identity always carries a loop.
+\item[(iii)] For a $t$-regular $y$, the set of all $x$ whose first periodic iterate is $y$, with the edges $x\to x^t$ for $x\ne y$, is a tree isomorphic to $T_t(C_G(y))$, by $x=y'u\mapsto u$. The outgoing cycle edge of $y$ is omitted, including its loop when $y$ is fixed.
+\end{enumerate}
+Consequently $\Gamma_t(G)\cong\Gamma_t(H)$ if and only if there is a bijection $\psi$ between the $t$-regular elements of $G$ and of $H$ with $\psi(y^t)=\psi(y)^t$ and $T_t(C_G(y))\cong T_t(C_H(\psi(y)))$ for all $y$.
+\end{lemma}
+\begin{proof}
+(i) is the decomposition of the cyclic group $\langle x\rangle$ into its Hall subgroups for the primes dividing $t$ and for the others.
+(ii),(iii): $x^{t^k}=y^{t^k}u^{t^k}$, and $u^{t^k}=1$ for large $k$ while $y\mapsto y^t$ permutes the $t$-regular elements; so $x$ is periodic if and only if $u=1$, and the first periodic iterate of $x=y'u$ is $y'^{\,t^k}$ with $k$ minimal such that $u^{t^k}=1$.
+Since $\langle y'\rangle=\langle y'^{\,t^k}\rangle$, we have $C_G(y')=C_G(y)$ for $y=y'^{\,t^k}$; conversely for $u\in C_G(y)$ $t$-singular with $k$ as before there is exactly one $y'\in\langle y\rangle$ with $y'^{\,t^k}=y$.
+The map $x\mapsto u$ is therefore a bijection onto $T_t(C_G(y))$, and it sends $x^t=y'^{\,t}u^t$ to $u^t$.
+The last statement follows because a functional graph is determined up to isomorphism by its cycles together with the rooted trees attached to the cyclic points.
+\end{proof}
+
+\section{The first family}\label{sec:A}
+\subsection{Two groups of order 32}
+Let $K_0=\langle c\rangle\times\langle k_1\rangle\times\langle k_2\rangle\cong C_4\times C_2\times C_2$ and define automorphisms $\tau_G$, $\tau_H$ of $K_0$ by
+\[
+\tau_G:\ c\mapsto ck_1,\quad k_1\mapsto k_1,\quad k_2\mapsto k_2c^2;\qquad\qquad
+\tau_H:\ c\mapsto c,\quad k_1\mapsto k_1,\quad k_2\mapsto k_2k_1 .
+\]
+Both are involutions. Let $Q_G=K_0\rtimes\langle\tau\rangle$ with $\tau$ acting as $\tau_G$, and $Q_H=K_0\rtimes\langle\tau\rangle$ with $\tau$ acting as $\tau_H$.
+(One checks that $Q_G\cong\sg(32,30)$ and $Q_H\cong C_4\times D_8\cong\sg(32,25)$.)
+In both groups every element is uniquely $c^ik_1^{j_1}k_2^{j_2}\tau^e$ with $i\in\Z/4$, $j_1,j_2,e\in\Z/2$, and
+\[
+s_1(c^ik_1^{j_1}k_2^{j_2}\tau^e)=(-1)^i,\qquad s_2(c^ik_1^{j_1}k_2^{j_2}\tau^e)=(-1)^{i+e}
+\]
+defines homomorphisms $s_1,s_2:Q\to\{\pm1\}$ (the relations defining $\tau_G$, $\tau_H$ are respected because $s_\ell(k_1)=s_\ell(c^2)=1$).
+The \emph{type} of $q$ is $(s_1(q),s_2(q))$. Let
+\[
+K=\ker s_1\cap\ker s_2=\langle c^2,k_1,k_2\rangle\cong C_2^3,\qquad Z=\{1,z_0,z_1,z_2\},\quad z_0=c^2,\ z_1=k_1,\ z_2=c^2k_1 .
+\]
+Each of the four types consists of $8$ elements.
+For a type $\sigma$ and $z\in K$ put $\rho_\sigma(z)=\#\{q\text{ of type }\sigma:\ q^2=z\}$.
+\begin{lemma}\label{lem:Q}
+In $Q_G$ and in $Q_H$: every element of $K$ has square $1$, every square lies in $Z$, and $q^4=1$ for all $q$.
+The non-zero values of $\rho_\sigma$ for the three types $\sigma\ne(+,+)$ are
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+ & type $(+,-)$ & type $(-,+)$ & type $(-,-)$\\
+\midrule
+$Q_G$ & $\rho(1)=4,\ \rho(z_0)=4$ & $\rho(z_1)=4,\ \rho(z_2)=4$ & $\rho(z_0)=8$\\
+$Q_H$ & $\rho(1)=4,\ \rho(z_1)=4$ & $\rho(z_0)=4,\ \rho(z_2)=4$ & $\rho(z_0)=8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{lemma}
+\begin{proof}
+For $e=0$, $(c^ik_1^{j_1}k_2^{j_2})^2=c^{2i}$, which is $1$ for $i$ even (the elements of $K$) and $z_0$ for $i$ odd (type $(-,-)$).
+For $e=1$ and $k=c^ik_1^{j_1}k_2^{j_2}$ we have $(k\tau)^2=k\,\tau(k)$.
+In $Q_G$, $\tau(k)=c^{i+2j_2}k_1^{i+j_1}k_2^{j_2}$, so $(k\tau)^2=c^{2(i+j_2)}k_1^{i}$: for $i$ even (type $(+,-)$) this is $1$ if $j_2=0$ and $z_0$ if $j_2=1$; for $i$ odd (type $(-,+)$) it is $z_2$ if $j_2=0$ and $z_1$ if $j_2=1$.
+In $Q_H$, $\tau(k)=c^{i}k_1^{j_1+j_2}k_2^{j_2}$, so $(k\tau)^2=c^{2i}k_1^{j_2}$: for $i$ even this is $1$ if $j_2=0$ and $z_1$ if $j_2=1$; for $i$ odd it is $z_0$ if $j_2=0$ and $z_2$ if $j_2=1$.
+Each case contains $4$ elements.
+\end{proof}
+The only difference between the two tables is that the entries $\rho(z_0)=4$ and $\rho(z_1)=4$ of the first two columns are exchanged.
+
+\subsection{The groups $G_B$ and $H_B$}
+Let $B$ be an abelian group of odd order $m>1$, written additively, and $A=B\times B$.
+Let $Q\in\{Q_G,Q_H\}$ act on $A$ by $q\cdot(a_1,a_2)=(s_1(q)a_1,s_2(q)a_2)$, and let
+\[
+G_B=A\rtimes Q_G,\qquad H_B=A\rtimes Q_H ,
+\]
+with elements $(a;q)$ and product $(a;q)(a';q')=(a+q\cdot a';qq')$. Both groups have order $32m^2$.
+For $n\in\Z$ put $\nu_n(+1)=n$, and $\nu_n(-1)=1$ for $n$ odd, $\nu_n(-1)=0$ for $n$ even.
+\begin{lemma}[power formula]\label{lem:pow}
+For $a=(a_1,a_2)\in A$, $q\in Q$ and $n\in\Z$,
+\[(a;q)^n=\bigl(\nu_n(s_1(q))\,a_1,\ \nu_n(s_2(q))\,a_2;\ q^n\bigr).\]
+\end{lemma}
+\begin{proof}
+For $n\ge0$, $(a;q)^n=(a+q\cdot a+\dots+q^{n-1}\cdot a;\,q^n)$, and $1+s+\dots+s^{n-1}=\nu_n(s)$ for $s=\pm1$.
+Moreover $(a;q)^{-1}=(-q^{-1}\cdot a;q^{-1})$ has coordinates $-s_\ell(q)a_\ell=\nu_{-1}(s_\ell(q))a_\ell$, and $\nu_n(s)\nu_{-1}(s)=\nu_{-n}(s)$.
+\end{proof}
+In particular both groups have exponent $4\exp B$: by the formula and Lemma~\ref{lem:Q}, $x^{4\exp B}=1$ for all $x$, and $(a_1,0;q)$ has order $4\exp B$ if $a_1$ has order $\exp B$ and $q$ is one of the four elements of type $(+,-)$ with $q^2\ne1$.
+
+\subsection{Proof of Theorem~\ref{thm:A}(b)}
+For $w$ in $G_B$ or $H_B$ let $r(w)=\#\{x:x^2=w\}$.
+By Lemma~\ref{lem:pow}, $(a;q)^2$ equals $(2a;1)$ for $q\in K$, $(2a_1,0;q^2)$ for $q$ of type $(+,-)$, $(0,2a_2;q^2)$ for type $(-,+)$ and $(0,0;q^2)$ for type $(-,-)$.
+Since $a\mapsto2a$ is a bijection of $B$, we get for $b=(b_1,b_2)\in A$ and $z\in K$
+\begin{equation}\label{eq:r}
+r(b;z)=8\,[z=1]+\rho_{+-}(z)\,m\,[b_2=0]+\rho_{-+}(z)\,m\,[b_1=0]+\rho_{--}(z)\,m^2\,[b=0],
+\end{equation}
+and $r(b;q)=0$ for $q\notin K$. With Lemma~\ref{lem:Q}:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & $G_B$ & $H_B$\\
+\midrule
+$r(b;1)$ & $8+4m\,[b_2=0]$ & $8+4m\,[b_2=0]$\\
+$r(b;z_0)$ & $4m\,[b_2=0]+8m^2\,[b=0]$ & $4m\,[b_1=0]+8m^2\,[b=0]$\\
+$r(b;z_1)$ & $4m\,[b_1=0]$ & $4m\,[b_2=0]$\\
+$r(b;z_2)$ & $4m\,[b_1=0]$ & $4m\,[b_1=0]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In both groups $w_0=(0;z_0)$ is the only element with $r(w_0)=8m^2+4m$, because $m>1$.
+
+Let $u$ be odd and divisible by $\exp B$, and suppose $f:G_B\to H_B$ is a bijection commuting with squaring and with $u$-th powers.
+By Lemma~\ref{lem:basic}(i), $r(f(w))=r(w)$ for all $w$; hence $f(w_0)=w_0$.
+Consider $S=\{w:\ w^u=w_0,\ r(w)=4m\}$ in each group; then $f(S_G)=S_H$.
+By Lemma~\ref{lem:pow}, the equation $(b;q)^u=w_0$ forces $q^u=z_0$; as $u$ is odd and $q^4=1$, $q^u=q^{\pm1}$, hence $q=z_0$. Conversely $(b;z_0)^u=(ub;z_0)=w_0$ holds for every $b$.
+From the table, $S_G=\{(b_1,0;z_0):b_1\ne0\}$ and $S_H=\{(0,b_2;z_0):b_2\ne0\}$; both are non-empty.
+For $w=(b_1,0;z_0)\in S_G$ we have $w^2=(2b_1,0;1)$ and $r(w^2)=8+4m$.
+For $w'=(0,b_2;z_0)\in S_H$ we have $w'^2=(0,2b_2;1)$ and $r(w'^2)=8$.
+But $r(f(w)^2)=r(f(w^2))=r(w^2)$, a contradiction. \qed
+
+\begin{remark}[the case $m=3$]
+For $B=C_3$ one may take $u=3$, so squares and cubes suffice, as for the pair of \cite{Tru}. In this case $r(w_0)=84$, and the values $r(w^2)$ for $w\in S$ are $20,20$ in $G_B$ and $8,8$ in $H_B$. The program \texttt{pair-288/check\_pair.g} computes them from the multiplication of the two groups in the GAP library. The verifier of Section~\ref{sec:min} uses a variant of this invariant: the number of $x$ of order $12$ such that $x^6$ has $84$ square roots of order $4$ and $x^4$ has $19$ fourth roots of order $6$ is $24$ in $G_B$ and $0$ in $H_B$.
+\end{remark}
+
+\subsection{Proof of Theorem~\ref{thm:A}(a)}
+Fix $t$ and write $P_t(x)=x^t$. By Lemma~\ref{lem:pow}, $P_t(a;q)=(\nu_t(s_1(q))a_1,\nu_t(s_2(q))a_2;q^t)$.
+
+\emph{Case 1: $t$ odd.}
+Each type is closed under inversion, and the number of elements with $q=q^{-1}$ of a given type is the same in $Q_G$ and $Q_H$ ($8,4,0,0$ for the types $(+,+),(+,-),(-,+),(-,-)$ by Lemma~\ref{lem:Q}).
+Hence there is a bijection $\beta:Q_G\to Q_H$ that preserves types, satisfies $\beta(q^{-1})=\beta(q)^{-1}$ and $\beta(1)=1$.
+As $q^4=1$, $q^t\in\{q,q^{-1}\}$ and so $\beta(q^t)=\beta(q)^t$.
+Then $F(a;q)=(a;\beta(q))$ satisfies $F(P_t(x))=P_t(F(x))$, because $q$ and $\beta(q)$ have the same type.
+
+\emph{Case 2: $t\equiv0\pmod4$.} Here $q^t=1$, so $P_t(a;q)$ depends only on $a$ and the type of $q$, and the same $F$ works.
+
+\emph{Case 3: $t\equiv2\pmod4$.} Here $\nu_t(-1)=0$ and $q^t=q^2$, so
+\[
+P_t(a;q)=\begin{cases}(ta;1)&q\in K,\\ (ta_1,0;q^2)&\text{type }(+,-),\\ (0,ta_2;q^2)&\text{type }(-,+),\\ (0,0;q^2)&\text{type }(-,-).\end{cases}
+\]
+Let $X=\{(a;q):q\in K\}$, the same set in both groups. Then $P_t$ maps the whole group into $X$.
+Define $F$ on $X$ by
+\[
+F(a;q)=(a;\sigma_a(q)),\qquad \sigma_0=\mathrm{id},\qquad \sigma_a=\text{the transposition }(z_0\ z_1)\text{ of }K\text{ for }a\ne0 .
+\]
+This is a bijection of $X$ with $F(P_t(x))=(ta;1)=P_t(F(x))$ for $x=(a;q)\in X$.
+For $w\in X$ let $n(w)$ be the number of $x\notin X$ with $P_t(x)=w$.
+It suffices to show $n_G(w)=n_H(F(w))$ for all $w\in X$: then $F$ extends to a bijection $G_B\to H_B$ mapping, for each $w$, the $x\notin X$ with $P_t(x)=w$ onto the $x'\notin X$ with $P_t(x')=F(w)$, and this extension commutes with $P_t$.
+
+Let $\kappa(y)=\#\{x\in B:tx=y\}$. As for \eqref{eq:r}, for $w=(b;z)$ with $z\in K$,
+\[
+n(b;z)=\rho_{+-}(z)\,m\,\kappa(b_1)[b_2=0]+\rho_{-+}(z)\,m\,\kappa(b_2)[b_1=0]+\rho_{--}(z)\,m^2\,[b=0].
+\]
+By Lemma~\ref{lem:Q},
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+ & $G_B$ & $H_B$\\
+\midrule
+$n(b;1)$ & $4m\,\kappa(b_1)[b_2=0]$ & $4m\,\kappa(b_1)[b_2=0]$\\
+$n(b;z_0)$ & $4m\,\kappa(b_1)[b_2=0]+8m^2[b=0]$ & $4m\,\kappa(b_2)[b_1=0]+8m^2[b=0]$\\
+$n(b;z_1)$ & $4m\,\kappa(b_2)[b_1=0]$ & $4m\,\kappa(b_1)[b_2=0]$\\
+$n(b;z_2)$ & $4m\,\kappa(b_2)[b_1=0]$ & $4m\,\kappa(b_2)[b_1=0]$\\
+\bottomrule
+\end{tabular}
+\end{center}
+and $n(b;z)=0$ for $z\in K\setminus Z$.
+For $b\ne0$ the rows $z_0$ and $z_1$ of $G_B$ are the rows $z_1$ and $z_0$ of $H_B$; for $b=0$ all rows agree, since $\kappa(0)[0=0]$ occurs in both.
+Hence $n_G(b;z)=n_H(b;\sigma_b(z))$. \qed
+
+\begin{remark}[mechanism]\label{rem:mech}
+An element of type $(+,-)$ centralises $B\times0$ and inverts $0\times B$; for type $(-,+)$ it is the other way round.
+In $G_B$ the elements of type $(+,-)$ of order $4$ are square roots of $z_0$ and those of type $(-,+)$ are square roots of $z_1$ and $z_2$; in $H_B$ the roles of $z_0$ and $z_1$ are exchanged.
+Above a non-zero $a\in A$, the vertices $(a;z_0)$ and $(a;z_1)$ have the same image $(ta;1)$ when $t\equiv2\pmod4$. On coordinate axis $i$ the mixed type associated with that axis contributes $4m\kappa(a_i)$ preimages; the other mixed type contributes none. Off the two axes neither type contributes preimages. Exchanging the $z_0$ and $z_1$ rows matches the fibre sizes between $G_B$ and $H_B$, so the two vertices can be swapped.
+Above $a=0$ no swap is needed.
+A power-preserving bijection cannot swap above $a\ne0$ and not above $a=0$, because $(0;z)$ is a power of $(a;z)$.
+In the language of Lemma~\ref{lem:gamma}: for $y\in(B\times0)\setminus0$ the trees $T_2(C(y))$ in $G_B$ and $H_B$ are isomorphic, and so are the trees $T_2(C(1))$ of the whole groups, but the inclusion $T_2(C(y))\subset T_2(C(1))$ maps the vertex with $4m$ children to the vertex with the most children in $G_B$, and to another vertex in $H_B$.
+\end{remark}
+
+\subsection{Proof of Theorem~\ref{thm:A}(c),(d)}
+$A$ is the normal Hall $2'$-subgroup, and $[Q,Q]\le K$ centralises $A$ while $[A,Q]=A$ (as $c$ inverts $A$); so the derived subgroup is $A\times[Q,Q]$, which is abelian.
+Every subgroup of $B\times0$ and of $0\times B$ is normal, because $Q$ acts on these factors by $\pm1$; with $G_B/A\cong Q$ a $2$-group this gives a normal series with cyclic factors.
+A direct factor $C$ of odd order is contained in $A$ and centralised by a Sylow $2$-subgroup, so $C\le C_A(c)=\{a:a=-a\}=0$.
+The same holds for $H_B$.
+If $G_B\cong G'\times C$ and $H_B\cong H'\times C$ with $\gcd(|G'|,|C|)=1$, then one of the two factors has odd order and is therefore trivial; so $|C|>1$ forces $G'=1$, and $(G',H')$ is not separating.
+For (d), the GAP script \texttt{code/family\_a\_ids.g} builds both groups from the presentation above; GAP returns the identifiers $[288,610]$ and $[288,621]$. This step is a computation and depends on the numbering of the SmallGroups library. \qed
+
+\section{The second family}\label{sec:B}
+Let $\F$ be a finite field of odd order $r$ and characteristic $p$, $q$ a prime dividing $r-1$ and $\zeta\in\F^\times$ of order $q$.
+Let $V=\F^2$, $W=\F^3$, $Z=\F^2$.
+For a bilinear map $\beta:V\times W\to Z$ let $P_\beta=V\times W\times Z$ with product
+\[(v,w,z)(v',w',z')=(v+v',\,w+w',\,z+z'+\beta(v,w')).\]
+This is a group of order $r^7$ and of exponent $p$, since $(v,w,z)^n=(nv,nw,nz+\binom n2\beta(v,w))$.
+The map $\tau(v,w,z)=(v,\zeta w,\zeta z)$ is an automorphism of order $q$; let $S_\beta=P_\beta\rtimes\langle\tau\rangle$, of order $q\,r^7$ and exponent $pq$.
+Call $\beta$ \emph{admissible} if $\beta(v,\cdot):W\to Z$ is onto for every $v\ne0$, and let $R_\beta=\{w:\beta(v,w)=0\text{ for all }v\}$.
+Let $\delta\in\F$ be a non-square and
+\[
+\beta_0(v,w)=(v_1w_1+v_2w_2,\ v_1w_2+v_2w_3),\qquad \beta_1(v,w)=(v_1w_1+\delta v_2w_2,\ v_1w_2+v_2w_1).
+\]
+Both are admissible: $\beta_0(v,\cdot)$ has matrix $\bigl(\begin{smallmatrix}v_1&v_2&0\\0&v_1&v_2\end{smallmatrix}\bigr)$ of rank $2$ for $v\ne0$, and $\beta_1(v,w)$ is the product $(v_1+v_2\sqrt\delta)(w_1+w_2\sqrt\delta)$ in $\F(\sqrt\delta)$.
+Moreover $R_{\beta_0}=0$ and $R_{\beta_1}=\{(0,0,w_3)\}$ has $r$ elements.
+Put $S_0=S_{\beta_0}$, $S_1=S_{\beta_1}$.
+The choices of $\zeta$ and $\delta$ do not affect the isomorphism types. Replacing $\zeta$ by $\zeta^k$ with $q\nmid k$ amounts to sending the new complement generator to the $k$-th power of the old one. For $\delta'=c^2\delta$ the change $(s,t)\mapsto(s,ct)$ on the first input, the first two coordinates of the second input and the output identifies the two multiplication laws. It fixes the unused third coordinate and commutes with scalar actions. Any two nonsquares are related in this way.
+For $r=3$ and $q=2$ we have $\delta=\zeta=-1$, and $\beta_0$, $\beta_1$, $\tau$ are the maps $B_0$, $B_1$, $\tau_i$ of \cite{Tru}; so $S_0$ and $S_1$ are the two groups of order $4374$ of that note.
+Theorem~\ref{thm:B} follows from the next two propositions.
+Their proofs follow the proof in \cite{Tru} closely (the centralisers of the elements of order $q$, the sets $N(y)$, and the sizes of the classes, which are $9$ and $27$ there). The extension to a general field $\F$ and a general prime $q$, with the right kernel $R_\beta$ as the distinguishing datum, is what is added here.
+\begin{proposition}\label{prop:B5}
+If $\beta,\beta'$ are admissible, then $S_\beta\sim_5S_{\beta'}$.
+\end{proposition}
+\begin{proof}
+Write $P=P_\beta$, $S=S_\beta$. Identify $V$ with the subgroup $\{(v,0,0)\}$; then $C_P(\tau^k)=V$ for $q\nmid k$.
+Every element outside $P$ has a non-trivial $q$-part, and the elements of order $q$ are the conjugates $g\tau^kg^{-1}$ with $g\in P$, $q\nmid k$; two of them coincide exactly if they have the same $k$ and the same coset $gV$.
+So there are $(q-1)r^5$ elements $y$ of order $q$, each with $C_P(y)=gVg^{-1}$ elementary abelian of order $r^2$, and the element orders are: $1$ once, $p$ for $r^7-1$ elements, $q$ for $(q-1)r^5$ elements, $pq$ for $(q-1)r^5(r^2-1)$ elements.
+Now let $t\in\Z$.
+
+If $\gcd(t,pq)=1$, $\Gamma_t$ is a permutation whose cycle type is determined by the element orders. If $pq\mid t$, all elements map to $1$.
+
+If $p\mid t$ and $q\nmid t$: for $x=yu$ with $y$ the $q$-part and $u\in C_P(y)$ the $p$-part, $x^t=y^t$. So $\Gamma_t$ consists of the permutation $y\mapsto y^t$ of the elements of order dividing $q$, with $r^2-1$ further preimages at each element of order $q$ and $r^7-1$ further preimages at $1$. This does not depend on $\beta$.
+
+If $q\mid t$ and $p\nmid t$: $x^t=u^t$. So $\Gamma_t$ consists of the permutation $u\mapsto u^t$ of $P$, all of whose cycles outside $1$ have the same length, with $n(u)$ further preimages at $u^t$, where $n(u)$ is the number of elements of order $q$ commuting with $u$; $n$ is constant on cycles. Hence $\Gamma_t$ is determined by $n(1)$ and the multiset $\{n(u):u\in P\setminus1\}$.
+For $g=(a,b,c)$ and $u=(v,w,z)$ one computes $g^{-1}ug=(v,w,z+\beta(v,b)-\beta(a,w))$.
+So $u$ commutes with $g\tau^kg^{-1}$ if and only if $g^{-1}ug\in V$, that is, $w=0$ and $\beta(v,b)=-z$.
+The coset $gV$ is given by $(b,c)$, hence
+\[
+n(v,0,z)=(q-1)\,r^2\,\#\{b\in W:\beta(v,b)=-z\},\qquad n(v,w,z)=0\ \text{ for }w\ne0 .
+\]
+If $\beta$ is admissible this is $(q-1)r^3$ for $v\ne0$, $(q-1)r^5$ for $v=0=z$ (that is, for $u=1$), and $0$ for $v=0\ne z$: neither $n(1)$ nor the multiset depends on $\beta$.
+\end{proof}
+\begin{proposition}\label{prop:B2}
+If $|R_\beta|\ne|R_{\beta'}|$, then $S_\beta\not\sim_2S_{\beta'}$. More precisely, if $e\equiv1\pmod q$, $e\equiv0\pmod p$ and $e'\equiv0\pmod q$, $e'\equiv1\pmod p$, there is no bijection commuting with $e$-th and $e'$-th powers.
+\end{proposition}
+\begin{proof}
+For $x=yu$ as above, $x^e=y$ and $x^{e'}=u$. For $y$ of order $q$ let $N(y)=\{x^{e'}:x^e=y\}=C_P(y)$.
+A bijection $f$ commuting with $e$-th and $e'$-th powers fixes $1$ (the only element with $x^e=x^{e'}=x$), maps elements of order $q$ (those with $x^e=x\ne1$) to elements of order $q$, and satisfies $f(N(y))=N(f(y))$.
+So it preserves the sizes of the classes of the equivalence relation $N(y)=N(y')$.
+With $y=g\tau^kg^{-1}$ we have $N(y)=gVg^{-1}$, so the class of $y$ has $(q-1)\,|N_P(V):V|$ elements.
+By the conjugation formula, $g=(a,b,c)$ normalises $V$ if and only if $\beta(v,b)=0$ for all $v$, i.e.\ $b\in R_\beta$; hence $|N_P(V):V|=r^2|R_\beta|$.
+\end{proof}
+Proposition~\ref{prop:B2} does not use admissibility.
+For $\beta_0,\beta_1$ the class sizes are $(q-1)r^2$ and $(q-1)r^3$.
+
+\begin{proof}[Proof of Corollary~\ref{cor:primes}]
+(i) If one of the primes is $2$, say the other is $q'$, take $\F=\F_{q'}$ and $q=2$: order $2q'^7$. If both are odd, take $r=p^d$ with $d$ the multiplicative order of $p$ modulo $q$: order $q\,p^{7d}$.
+(ii) Take $r=7$, $q=3$.
+(iii) Let $(G,H)$ be a pair from (i) and $C$ a cyclic group whose order is the product of the remaining primes.
+Then $\Gamma_t(G\times C)$ is the tensor product of $\Gamma_t(G)$ and $\Gamma_t(C)$, so $G\times C\sim_5H\times C$.
+A power-preserving bijection $G\times C\to H\times C$ preserves orders, so it maps $G\times1$, the set of elements of order dividing $|G|$, onto $H\times1$; hence there is none.
+(This is a special case of \cite[Theorems~2.9 and~2.11]{FQRR}.)
+\end{proof}
+\begin{remark}
+Among positive dimensions, $(2,3,2)$ are the smallest for which this construction works: if $\dim V=1$ or $\dim Z=1$, or $\dim W=\dim Z$, then $\dim R_\beta$ is the same for all admissible $\beta$ (it equals $\dim W-\dim Z$, $\dim W-\dim V$ and $0$ respectively).
+The pairs of order $486=2\cdot3^5$ in Appendix~\ref{sec:500} show that other constructions on $3$-groups reach smaller orders.
+\end{remark}
+
+\section{Classes without separating pairs}\label{sec:C}
+\begin{proof}[Proof of Theorem~\ref{thm:C}(i)]
+\emph{Normalisation.} If a Sylow $p$-subgroup $P$ of $B$ is normal in $G$, then $[P,A]\le P\cap A=1$, so $G=(A\times P)\rtimes B_{p'}$ with $B_{p'}$ the complement of $P$ in $B$; this is again a decomposition of the required kind.
+So we may assume that no non-trivial Sylow subgroup of $B$ is normal in $G$, and similarly for $H$.
+Then a prime $p$ divides $|B|$ if and only if the Sylow $p$-subgroups of $G$ are cyclic and not normal.
+Both properties are visible in $\ou(G)$: the Sylow $p$-subgroups are cyclic if and only if there is an element of order $|G|_p$, and then they are normal if and only if there are exactly $\varphi(|G|_p)$ such elements.
+Hence $|B|=|B'|=:b$ and $|A|=|A'|=:a$.
+
+\emph{A model of $G$.} For $h\in B$ we have $A=C_A(h)\times[A,h]$, as the orders are coprime.
+It follows that $(uC_A(h),c)\mapsto uhu^{-1}c$ is a bijection from $A/C_A(h)\times C_A(h)$ onto the coset $Ah$; write $[h,u,c]$ for this element.
+The factors $uhu^{-1}$ and $c$ commute and have coprime orders, so
+\begin{equation}\label{eq:model}
+\ord[h,u,c]=\ord h\cdot\ord c,\qquad [h,u,c]^t=[h^t,u,c^t]\quad(t\in\Z),
+\end{equation}
+where the right-hand side is meaningful because $C_A(h)\le C_A(h^t)$.
+
+\emph{Invariants.} For $d\mid b$ let $B_d$ be the subgroup of order $d$ of $B$ and $A_d=C_A(B_d)$.
+By \eqref{eq:model}, for $d\mid b$ and $n\mid a$ the number of elements of order $dn$ is $\varphi(d)\,(a/|A_d|)\,\#\{c\in A_d:\ord c=n\}$.
+Taking $n=1$ gives $|A_d|$, and then $\ou(A_d)$ for every $d$. So $\ou(G)$ determines the isomorphism type of each abelian group $A_d$.
+
+\emph{A decomposition of $A$.} For $d\mid b$ let $e_d=\frac1d\sum_{h\in B_d}h$, an idempotent endomorphism of $A$ with image $A_d$ ($b$ is invertible on $A$).
+These idempotents commute, and $e_de_{d'}=e_{\operatorname{lcm}(d,d')}$.
+For a prime power $\ell^k\,\|\,b$ put $\delta_{\ell,0}=e_{\ell^k}$ and $\delta_{\ell,j}=e_{\ell^{k-j}}-e_{\ell^{k-j+1}}$ for $1\le j\le k$; these are orthogonal idempotents with sum $1$.
+For $n=\prod_\ell\ell^{j_\ell}$ dividing $b$ let $\varepsilon_n=\prod_\ell\delta_{\ell,j_\ell}$ and $M_n=\varepsilon_nA$.
+Then $A=\bigoplus_{n\mid b}M_n$ and, since $e_d=\prod_\ell e_{\ell^{i_\ell}}$ for $d=\prod_\ell \ell^{i_\ell}$,
+\[A_d=\bigoplus_{n\,\mid\,b/d}M_n\qquad(d\mid b).\]
+By induction on $n$ and cancellation of finite abelian groups, the isomorphism types of the $A_{b/n}$ determine those of the $M_n$.
+
+\emph{The bijection.} Define $A'_d,M'_n$ in $H$ in the same way. By the above, $M_n\cong M'_n$ for all $n\mid b$.
+Choose isomorphisms $M_n\to M'_n$ and let $\alpha:A\to A'$ be their sum; then $\alpha(A_d)=A'_d$ for all $d$.
+Choose an isomorphism $\gamma:B\to B'$ and put $F([h,u,c])=[\gamma(h),\alpha(u),\alpha(c)]$.
+This is well defined and bijective because $\alpha(C_A(h))=A'_{\ord h}=C_{A'}(\gamma(h))$, and $F(x^t)=F(x)^t$ by \eqref{eq:model}.
+\end{proof}
+\begin{proof}[Proof of Theorem~\ref{thm:C}(ii)--(iv)]
+(ii) $H$ has an element of order $|G|_p=|H|_p$ for every $p$, so its Sylow subgroups are cyclic too. A group with cyclic Sylow subgroups is a semidirect product of two cyclic groups of coprime orders (H\"older, Burnside, Zassenhaus; see \cite[10.1.10]{Rob}); apply (i).
+(iii) All Sylow subgroups of a group of squarefree order are cyclic, and $\sim_5$ implies $\sim_6$.
+(iv) $H$ has the same element orders. In $G$ and in $H$ two non-trivial elements of coprime orders never commute, so by Proposition~\ref{prop:crit} it suffices to find, for every prime $p$, a power-preserving bijection between the sets of $p$-elements.
+Let $p$ divide $|G|$, and let $t\equiv p$ modulo the $p$-part and $t\equiv1$ modulo the $p'$-part of the common exponent. Then $\Gamma_t$ consists of loops at the non-trivial $p'$-elements and of one further component, formed by the $p$-elements, on which $x^t=x^p$. An isomorphism $\Gamma_t(G)\to\Gamma_t(H)$ maps the only component with more than one vertex onto the only such component; so it restricts to a bijection $\psi$ between the sets of $p$-elements with $\psi(x^p)=\psi(x)^p$, and Lemma~\ref{lem:tree} applies.
+\end{proof}
+\begin{remark}[finite checks]
+The bijection in the proof of (i) was constructed and tested for all groups $\langle x,y\mid x^a=y^b=1,\ yxy^{-1}=x^r\rangle$ with $\gcd(a,b)=1$ and $ab\le400$: the $2907$ presentations form $931$ classes of equal order multisets, and all $1976$ bijections are power-preserving. This tests the construction rather than the statement, because all but four of the classes (orders $260$, $273$, $340$, $399$) consist of isomorphic groups. In addition, the certificate of Section~\ref{sec:min} contains $49$ groups with an abelian normal Hall subgroup and cyclic quotient, and any two of them with the same order multiset (orders $100$, $147$, $200$, $260$, $273$) lie in a common block, as they must.
+\end{remark}
+
+\section{Minimality of 288}\label{sec:min}
+\begin{lemma}[{\cite[Theorem~1.3]{FR}}]\label{lem:ou}
+$G\sim_5H$ implies $\ou(G)=\ou(H)$.
+\end{lemma}
+\begin{proof}
+The number of loops of $\Gamma_{d+1}(G)$ is $\#\{x:x^d=1\}$; these numbers for all $d$ determine $\ou(G)$.
+\end{proof}
+\begin{lemma}[{\cite{FR}; \cite[Theorem~3.1]{MS}}]\label{lem:nilp}
+$G$ is nilpotent if and only if, for every prime $p$, the number of elements of $p$-power order is $|G|_p$. In particular $\ou(G)$ determines whether $G$ is nilpotent.
+\end{lemma}
+\begin{proof}
+A Sylow $p$-subgroup consists of $|G|_p$ elements of $p$-power order; so the condition says that it is the unique Sylow $p$-subgroup.
+\end{proof}
+\begin{lemma}[tree lemma; cf.\ {\cite[Lemma~4.3, Corollary~4.4]{FQRR}}]\label{lem:tree}
+Let $X\subseteq G$ and $Y\subseteq H$ be the sets of $p$-elements, and $\psi:X\to Y$ a bijection with $\psi(x^p)=\psi(x)^p$ for all $x$. Then there is a bijection $f:X\to Y$ with $f(x^k)=f(x)^k$ for all $x\in X$ and $k\in\Z$.
+\end{lemma}
+\begin{proof}
+For $x\in X$ let $T(x)$ be the rooted tree of all $y\in X$ with $y^{p^j}=x$ for some $j\ge0$, with edges $y\to y^p$ for $y\ne x$.
+For an integer $v$ prime to $p$, $y\mapsto y^v$ is a bijection of $X$ commuting with $y\mapsto y^p$; so $T(x^v)\cong T(x)$, and the isomorphism type $\theta(D)$ of $T(x)$ depends only on $D=\langle x\rangle$.
+Also $\psi$ maps $T(x)$ isomorphically onto $T(\psi(x))$, and $\psi(1)=1$ because $1$ is the only element with $x^p=x$.
+
+We construct, by induction on $k$, an order-preserving bijection $f$ from the elements of order at most $p^k$ of $X$ onto those of $Y$ such that $f(x^v)=f(x)^v$ for all $v\in\Z$ and $T(f(x))\cong T(x)$; for $k=0$ put $f(1)=1$.
+Suppose $f$ is defined on the elements of order at most $p^k$. It induces a bijection $D\mapsto D'$ between the cyclic subgroups of order $p^k$ of the two groups.
+Let $D=\langle x\rangle$ have order $p^k$ and $x'=f(x)$, so $D'=\langle x'\rangle$.
+The elements $y\ne x$ with $y^p=x$ are the children of $x$ in $T(x)$. Each cyclic group $E$ of order $p^{k+1}$ with $E^p=D$ contains exactly $p$ of them if $k\ge1$ (and $p-1$ if $k=0$), they generate $E$, and their trees have type $\theta(E)$.
+As $T(x)\cong T(x')$, the multisets of types of the trees at the children agree; dividing multiplicities by $p$ (or $p-1$) gives a bijection $\lambda$ from the groups $E\supset D$ of order $p^{k+1}$ to the groups $E'\supset D'$ of order $p^{k+1}$ with $\theta(\lambda(E))=\theta(E)$.
+For each $E$ choose a generator $y$ with $y^p=x$ and a generator $y'$ of $\lambda(E)$ with $y'^p=x'$, and put $f(y^v)=y'^v$ for all $v$ prime to $p$.
+This is a bijection between the generators of $E$ and of $\lambda(E)$, it commutes with $v$-th powers for $v$ prime to $p$, and $f((y^v)^p)=f(x^v)=x'^v=f(y^v)^p$; together with the induction hypothesis this gives $f(w^n)=f(w)^n$ for every generator $w$ of $E$ and every $n\in\Z$.
+Moreover $T(f(w))$ has type $\theta(\lambda(E))=\theta(E)$.
+Every cyclic subgroup of order $p^{k+1}$ of $G$ contains exactly one subgroup $D$ of order $p^k$, and likewise in $H$; as $D\mapsto D'$ and the maps $\lambda$ are bijections, $f$ is now an order-preserving bijection on the elements of order at most $p^{k+1}$.
+\end{proof}
+\begin{proposition}[cf.\ {\cite[Theorem~1.8]{FQRR}}]\label{prop:nil}
+If $G$ is nilpotent and $G\sim_5H$, then $G\sim_2H$.
+\end{proposition}
+\begin{proof}
+By Lemmas~\ref{lem:ou} and~\ref{lem:nilp}, $H$ is nilpotent, with Sylow subgroups of the same orders.
+Fix $p$, let $P_G,P_H$ be the Sylow $p$-subgroups and choose $t\equiv p$ modulo the $p$-part and $t\equiv1$ modulo the $p'$-part of the common exponent.
+Then $x^t=x_p^{\,p}\,x_{p'}$, so $\Gamma_t(G)$ is the disjoint union of $|G|/|P_G|$ copies of the connected digraph $\Gamma_p(P_G)$, and likewise for $H$.
+Hence $\Gamma_p(P_G)\cong\Gamma_p(P_H)$, and Lemma~\ref{lem:tree} gives a power-preserving bijection $f_p:P_G\to P_H$.
+Then $F(x)=\prod_pf_p(x_p)$ is a power-preserving bijection $G\to H$.
+\end{proof}
+These four statements are results of \cite{FR,MS,FQRR}; see Section~\ref{sec:prior}.
+
+\subsection*{The certificate}
+Let $\mathcal K$ run through the sets of all non-nilpotent groups of a fixed order $n<288$ with a fixed order multiset, as far as they contain at least two groups; we call these sets \emph{classes}. The directory \texttt{minimality/} contains, for every class, a partition into \emph{blocks}, a representative of each block, and an explicit bijection from every other group of the block to the representative.
+A block is a statement about the certificate. Groups in one block are related by $\sim_2$, but two blocks are different $\sim_2$-classes only once a separation has been established.
+The GAP program \texttt{verify\_minimality.g} recomputes the classes from the SmallGroups library and checks that
+\begin{enumerate}
+\item[(V1)] the certificate lists exactly these classes;
+\item[(V2)] every stored bijection $f$ satisfies $f(x^t)=f(x)^t$ for all $x$ and all $t$ modulo the exponent;
+\item[(V3)] any two representatives $R\ne R'$ of blocks of the same class have $\Gamma_t(R)\not\cong\Gamma_t(R')$ for some $t$, which it prints.
+\end{enumerate}
+For (V3) it computes an exact canonical form of functional graphs, without hashing and without an external program.
+
+\begin{proof}[Proof of Theorem~\ref{thm:min}]
+Let $G\sim_5H$ be non-isomorphic of order $n<288$.
+By Lemmas~\ref{lem:ou} and~\ref{lem:nilp} they have the same order multiset and are both nilpotent or both not; in the nilpotent case $G\sim_2H$ by Proposition~\ref{prop:nil}.
+So let both be non-nilpotent; then $n$ is not a prime power, and $G,H$ lie in one class.
+If they lie in the same block, then $G\sim_2H$ by (V2). If not, let $R\ne R'$ be the representatives of their blocks. By (V2) and (V3), $\Gamma_t(G)\cong\Gamma_t(R)\not\cong\Gamma_t(R')\cong\Gamma_t(H)$ for some $t$, contradicting $G\sim_5H$.
+The computation establishes (V1)--(V3) for all $n<288$.
+\end{proof}
+Table~\ref{tab:min} summarises the computation, which ends with the line \texttt{FINAL RESULT: PASS}. The stored bijections required $3\,555\,130$ equalities $f(x^t)=f(x)^t$. The smallest separating exponent is $t=2$ for $3510$ pairs of representatives, $t=3$ for four and $t=6$ for three. In particular, for non-nilpotent groups of order below $288$ the relations $\sim_2$ and $\sim_5$ have the same classes.
+\begin{table}[ht]
+\centering\small
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{library} & \multicolumn{4}{c}{certificate} & \multicolumn{2}{c}{pairs of repr.}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}\cmidrule(l){9-10}
+Orders & orders & groups & non-nilp. & classes & groups & blocks & biject. & separated & open\\
+\midrule
+$2$--$128$ & 83 & 864 & 618 & 67 & 207 & 149 & 58 & 149 & 0\\
+$129$--$192$ & 51 & 2374 & 1914 & 244 & 1434 & 901 & 533 & 3158 & 0\\
+$193$--$287$ & 75 & 1191 & 943 & 127 & 346 & 254 & 92 & 210 & 0\\
+\midrule
+total & 209 & 4429 & 3475 & 438 & 1987 & 1304 & 683 & 3517 & 0\\
+\bottomrule
+\end{tabular}
+\caption{The computation for the orders below $288$ that are not prime powers. The classes occur in $25$ of the $209$ orders.}\label{tab:min}
+\end{table}
+
+\subsection*{Control at order 288}
+The verifier is also applied to the class of $\sg(288,610)$, which has seven groups. The certificate reduces them to six blocks. Of the $15$ pairs of representatives, $14$ are separated by an individual power map. The remaining pair consists of $\sg(288,610)$ and $\sg(288,621)$, for which all individual digraphs agree. The verifier separates it by an independent invariant of simultaneous bijections, the one described after the proof of Theorem~\ref{thm:A}(b). The control shows that the method detects a separating pair. It does not examine the other groups of order $288$ and says nothing about larger orders.
+
+\subsection*{Checks and assumptions}
+The verifier rejects $15$ deliberately damaged certificates. A second GAP program, written separately by the same AI system, confirms all bijections. The program that generated the certificate uses nauty; it is not trusted and plays no role in the proof.
+There is also a partial comparison with the search in \cite{TruIssue}, which was carried out independently of ours but also starts from GAP's tables of groups. That record reports $618$ non-nilpotent groups of order at most $128$ and $1914$ of orders $129$ to $192$, and $69$ and $1031$ pairs, respectively, that survive the comparison of individual maps and all admit a common bijection. The certificate contains the same numbers of non-nilpotent groups, and exactly $69$ and $1031$ pairs of groups lie in a common block. For the orders $193$ to $287$ no independent computation is known to us.
+
+The proof assumes that GAP and the verifier work correctly and that the SmallGroups library contains every group of the orders concerned exactly once. The computations were made with GAP~4.16.1 and SmallGrp~1.7.0; the complete transcripts, with instructions for reading them, are in \texttt{minimality/logs/}.
+
+\section{Formalisation in Lean 4}\label{sec:lean}
+The directory \texttt{PowerMaps/} is a Lean~4 package (Lean~4.33.1, Mathlib~v4.33.1) that proves Theorem~\ref{thm:A}(a) and the non-equivalence $G_B\not\sim_2H_B$ for the cyclic groups $B=\Z/m$.
+The main statements, in the file \texttt{Main.lean}, are:
+\begin{itemize}
+\item \texttt{PowerMaps.main}: for every odd natural number $m\ge3$,\\ $\mathtt{Rel_5}\,(G\,m)\,(H\,m)\ \wedge\ \neg\,\mathtt{Rel_2}\,(G\,m)\,(H\,m)$;
+\item \texttt{PowerMaps.card\_G}, \texttt{PowerMaps.card\_H}: $G\,m$ and $H\,m$ have $32m^2$ elements ($m\ne0$);
+\item \texttt{PowerMaps.problem\_6\_1}: there are two groups with $288$ elements each that satisfy $\mathtt{Rel_5}$ and do not satisfy $\mathtt{Rel_2}$; this is the existence statement of Problem~6.1 of \cite{FQRR};
+\item \texttt{PowerMaps.not\_isomorphic}: $G\,m$ and $H\,m$ are not isomorphic for odd $m\ge3$.
+\end{itemize}
+\paragraph{Definitions.}
+$\mathtt{Rel_2}\,K\,L$ says that there is a bijection $\varphi:K\to L$ with $\varphi(g^t)=\varphi(g)^t$ for all $g\in K$ and $t\in\Z$; $\mathtt{Rel_5}\,K\,L$ says that for every $t\in\Z$ the digraphs with arcs $g\to g^t$ on $K$ and on $L$ are isomorphic.
+These definitions, with the lemma that $\mathtt{Rel_5}$ is equivalent to the existence, for every $t$, of a bijection commuting with the $t$-th power, are copied from the Lean formalisation \cite{DM} of the source paper (Apache License~2.0; attribution and the list of changes are in \texttt{PowerMaps/Defs.lean}), so the theorem concerns the relations $\sim_2$ and $\sim_5$ as formalised there.
+The group \texttt{Q32~v} ($v\in\{G,H\}$) is the set of quadruples $(i,j_1,j_2,e)\in\Z/4\times(\Z/2)^3$ with the multiplication of $Q_G$ resp.\ $Q_H$ in the coordinates $c^ik_1^{j_1}k_2^{j_2}\tau^e$ of Section~\ref{sec:A}, and \texttt{Grp~v~m} is the set of triples $(x_1,x_2;q)$ with $x_1,x_2\in\Z/m$ and the multiplication of the semidirect product; $G\,m$ and $H\,m$ are the two instances.
+The file \texttt{PowerMaps/Presentation.lean} proves that the four generators satisfy the relations of Section~\ref{sec:A}, that every element has the stated normal form, and that the action on $\Z/m\times\Z/m$ is by the signs $(-1)^i$ and $(-1)^{i+e}$; this ties the Lean definitions to those of this article.
+\paragraph{Proofs.}
+The power formula (Lemma~\ref{lem:pow}) for exponents $n\ge0$ is \texttt{Grp.pow\_eq}; integer exponents are reduced to these by \texttt{Grp.zpow\_eq\_pow}, which uses $x^{4m}=1$ (\texttt{Grp.pow\_four\_mul}).
+The proof of $\mathtt{Rel_5}$ uses the bijection of Section~\ref{sec:A} for the exponents $n\not\equiv2\pmod 4$. For $n\equiv2\pmod4$ the written proof counts fibres, whereas the Lean proof gives an explicit bijection that depends on $n$ only through which coordinates are annihilated by $n$. The Lean statement \texttt{rel\textsubscript{5}\_of\_ne\_zero} holds for all $m\ne0$; oddness of $m$ is needed only for the non-equivalence.
+The proof of $\neg\,\mathtt{Rel_2}$ uses a different invariant from the one of Section~\ref{sec:A}: a property $\Psi$ formulated with commutation between elements of order dividing $4$ and elements of order dividing $m$, which is preserved by power-preserving bijections (the easy direction of Proposition~\ref{prop:crit}), holds in $G\,m$ and fails in $H\,m$.
+All statements about the $32$ elements of $Q_G$ and $Q_H$ are proved by evaluation in the Lean kernel (\texttt{decide +kernel}); no compiled evaluation (\texttt{native\_decide}) is used.
+\paragraph{Checks.}
+The script \texttt{verify.sh} builds the package with pinned dependencies, scans the sources for forbidden constructs, prints the axioms on which the declarations depend, and replays the compiled proof modules with \texttt{leanchecker}. The main declarations depend only on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The transcript is in \texttt{checks/logs/}.
+\paragraph{Not formalised.}
+Theorem~\ref{thm:A} for non-cyclic $B$; the statement on two exponents in Theorem~\ref{thm:A}(b); parts (c) and (d), in particular the identification with the SmallGroups library; Theorems~\ref{thm:B}, \ref{thm:C} and~\ref{thm:min}; the lemmas and propositions of Sections~\ref{sec:prelim}--\ref{sec:min} in their general form; and the appendices.
+
+\section{Limitations and open questions}
+The lower bound in Theorem~\ref{thm:min} is a computation with one computer algebra system and one library of groups, and for the orders $193$ to $287$ it has not been replicated independently. The list of pairs up to order $500$ in Appendix~\ref{sec:500} is certified pair by pair, but its completeness is not. The written proofs have been checked by AI systems and not by a human referee.
+
+\paragraph{Abelian Sylow subgroups.}
+Both families above, and all pairs in Appendix~\ref{sec:500}, have a non-abelian Sylow subgroup. This is not necessary: a later article \cite{Ber126} constructs separating pairs $\F_Q^{\,n}\rtimes\F_q^{\,3}$ with elementary abelian Sylow subgroups, for example of order $2^{51}\cdot7^3$. For groups $\F_p^n\rtimes C_2^k$ the relations $\sim_5$ and $\sim_2$ are described explicitly in Appendix~\ref{sec:elab}, and we do not know whether they coincide.
+
+\paragraph{How many exponents are needed?}
+For $k\ge1$ write $G\sim_5^{(k)}H$ if for all $t_1,\dots,t_k$ there is a bijection commuting with all $t_i$-th powers. Then $\sim_5^{(1)}$ is $\sim_5$, the relations become finer with $k$, and $\sim_2$ implies all of them.
+By Theorem~\ref{thm:A}(b), Proposition~\ref{prop:B2} and Remark~\ref{rem:two}, no separating pair in this article satisfies $\sim_5^{(2)}$.
+\begin{question}
+Is $\sim_5^{(2)}$ equal to $\sim_2$? If not, where does the chain become stationary?
+\end{question}
+If the two relations differ, $\sim_5^{(2)}$ is an invariant strictly between $\sim_5$ and $\sim_2$, as asked for in Problem~6.2 of \cite{FQRR}. For split extensions of abelian groups of coprime orders, equality is claimed in \cite{Ber126}. For individual comparisons at exponent $42$, the pairs of exponents without a common bijection are determined in \cite{Ber066}. Neither article has been refereed, and nothing here depends on them.
+\begin{question}
+Which integers are orders of separating pairs? What is the smallest odd one, and is there a cube-free one?
+\end{question}
+The orders $32m^2$ for odd $m>1$ and $q\,r^7$ for an odd prime power $r$ and a prime $q\mid r-1$ occur by Theorems~\ref{thm:A} and~\ref{thm:B}, the orders $432$ and $486$ by the certificates of Appendix~\ref{sec:500}, and with $n$ also every $nk$ with $\gcd(n,k)=1$ \cite[Theorems~2.9 and~2.11]{FQRR}. No order below $288$ occurs (Theorem~\ref{thm:min}, computer-assisted) and no squarefree order (Theorem~\ref{thm:C}).
+
+\appendix
+\section{\texorpdfstring{The groups $\F_p^n\rtimes C_2^k$}{The groups F\_p\^{}n : C\_2\^{}k}}\label{sec:elab}
+Let $p$ be an odd prime, $n,k\ge1$, let $B=C_2^k$ act on $A=\F_p^n$, and put $G=A\rtimes B$. The action need not be faithful. Since $n,k\ge1$, the exponent of $G$ is $2p$.
+For $b\in B$ let $d(b)=\dim C_A(b)$; for $c\in A$ let $\operatorname{St}(c)=\{b\in B\setminus1:\ b\cdot c=c\}$ and $r(c)=\sum_{b\in\operatorname{St}(c)}p^{\,n-d(b)}$; for $T\subseteq B\setminus1$ let $N(T)=\#\{c\in A:\operatorname{St}(c)=T\}$.
+Let $G'=A'\rtimes B'$ be a second group of this kind with the same $p,n,k$, and $d',r',N'$ the corresponding data.
+\begin{proposition}\label{prop:elab}
+\begin{enumerate}
+\item[(i)] $G\sim_5G'$ if and only if the multisets $\{d(b):b\in B\}$ and $\{d'(b):b\in B'\}$ are equal and the multisets $\{r(c):c\in A\}$ and $\{r'(c):c\in A'\}$ are equal.
+\item[(ii)] $G\sim_2G'$ if and only if there is a bijection $\beta:B\setminus1\to B'\setminus1$ with $N(T)=N'(\beta(T))$ for all $T\subseteq B\setminus1$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+In the notation of the proof of Theorem~\ref{thm:C}(i), which up to \eqref{eq:model} does not use that $B$ is cyclic, the elements are $[h,u,c]$ with $h\in B$, $u\in A/C_A(h)$, $c\in C_A(h)$, of order $\ord h\cdot\ord c$.
+
+(i) The multiset of the $d(b)$ determines the element orders.
+For $t$ prime to $2p$, $\Gamma_t$ is a permutation determined by the element orders, and for $2p\mid t$ the map is constant.
+For $t$ odd and divisible by $p$, $[h,u,c]^t=[h,u,0]$: every element of order at most $2$ is a fixed point with $p^{d(h)}-1$ further preimages, and there are $p^{n-d(h)}$ involutions $[h,u,0]$ for each $h\ne1$. So $\Gamma_t$ and the multiset of the $d(b)$ determine each other.
+For $t$ even and prime to $p$, $[h,u,c]^t=tc$: $\Gamma_t$ is the permutation $c\mapsto tc$ of $A$ with $r(c)$ further preimages at $tc$. The function $r$ is constant on the cycles, and all cycles other than that of $0$ have the same length. As $\operatorname{St}(0)=B\setminus1$ contains every $\operatorname{St}(c)$, $r(0)$ is the largest value of $r$. So $\Gamma_t$ and the multiset of the $r(c)$ determine each other.
+
+(ii) By Proposition~\ref{prop:crit}, $G\sim_2G'$ if and only if there are a bijection $f_2$ between the sets of involutions and a bijection $f_p:A\to A'$ commuting with multiplication by scalars such that $i$ commutes with $c$ if and only if $f_2(i)$ commutes with $f_p(c)$.
+The involution $[h,u,0]$ commutes with $c$ if and only if $h\in\operatorname{St}(c)$.
+
+Suppose $\beta$ is given. The sets $\{c:\operatorname{St}(c)=T\}$ and $\{c':\operatorname{St}'(c')=\beta(T)\}$ are closed under non-zero scalars, have the same size, and contain $0$ for the same $T$, namely $T=B\setminus1$. Hence there is a bijection $f_p$ commuting with scalars and with $\operatorname{St}'(f_p(c))=\beta(\operatorname{St}(c))$. Moreover $|C_A(h)|=\sum_{T\ni h}N(T)=|C_{A'}(\beta(h))|$, so for every $h\ne1$ there are as many involutions $[h,u,0]$ as $[\beta(h),u',0]$, and a bijection $f_2$ mapping the former onto the latter exists.
+
+Conversely, suppose $f_2$ and $f_p$ are given. Let $M$ be the kernel of the action of $B$ on $A$ and $M'$ the corresponding kernel for $G'$.
+We first show that $C_A(h)=C_A(h_1)$ if and only if $hM=h_1M$. As $p$ is odd and $B$ is an elementary abelian $2$-group, $A$ is the direct sum of its eigenspaces for the characters $B\to\{\pm1\}$, and $C_A(h)$ is the sum of the eigenspaces on which $h$ acts as $+1$. So $C_A(h)=C_A(h_1)$ means that $h$ and $h_1$ have the same sign on every non-zero eigenspace, that is, $h^{-1}h_1\in M$.
+Now $f_p$ maps the set of elements of $A$ commuting with an involution $i$ onto the set of elements of $A'$ commuting with $f_2(i)$. For $i=[h,u,0]$ the first set is $C_A(h)$. Hence $f_2$ induces a bijection from the set of subgroups $C_A(h)\ne A$ onto the set of subgroups $C_{A'}(h')\ne A'$, that is, from the non-trivial cosets of $M$ to those of $M'$. The involutions commuting with all of $A$ are the $|M|-1$ elements $[h,0,0]$ with $h\in M\setminus1$, so $|M|=|M'|$.
+We can therefore choose a bijection $\beta:B\setminus1\to B'\setminus1$ that maps $M\setminus1$ onto $M'\setminus1$ and induces the given bijection of non-trivial cosets. Then $C_{A'}(\beta(h))=f_p(C_A(h))$ for all $h\ne1$, and so $\operatorname{St}'(f_p(c))=\beta(\operatorname{St}(c))$ for all $c$. As $f_p$ is a bijection, $N'(\beta(T))=N(T)$ for all $T$.
+\end{proof}
+Inside this class of groups, $\sim_2$ is the same as isomorphism.
+For a homomorphism $\chi:B\to\{\pm1\}$ (a \emph{character}) let $m(\chi)$ be the multiplicity of $\chi$ in the $\F_p[B]$-module $A$; the module $A$ is determined by the function $m$, and $n=\sum_\chi m(\chi)$.
+Identify $B'$ with $B$, and let $m'$ be the corresponding function for $A'$.
+\begin{proposition}\label{prop:elabiso}
+The following are equivalent: \textup{(a)} $G\cong G'$; \textup{(b)} $G\sim_2G'$; \textup{(c)} there is an automorphism $\alpha$ of $B$ with $m'(\chi)=m(\chi\circ\alpha)$ for all characters $\chi$.
+\end{proposition}
+\begin{proof}
+(c)$\Rightarrow$(a): by (c), $A'$ is isomorphic to the module obtained from $A$ by twisting the action with an automorphism $\gamma$ of $B$, that is, with $b$ acting as $\gamma(b)$; and $(a,b)\mapsto(a,\gamma(b))$ is an isomorphism from the semidirect product with the twisted action onto $G$. (a)$\Rightarrow$(b) is clear.
+
+(b)$\Rightarrow$(c): let $\beta$ be as in Proposition~\ref{prop:elab}(ii), and write $K_\chi=\ker\chi\setminus1$ for a non-trivial character $\chi$.
+We have $\operatorname{St}(c)=B\setminus1$ exactly for $c\in C_A(B)$, so $N(B\setminus1)=p^{m(1)}$, and $\beta(B\setminus1)=B\setminus1$ gives $m(1)=m'(1)$.
+Let $X$ be the set of non-trivial characters $\chi$ with $m(\chi)>0$, and $X'$ the corresponding set for $m'$.
+For $\chi\in X$ we have $\operatorname{St}(c)=K_\chi$ exactly if $c$ lies in the sum of the isotypic components of $1$ and $\chi$ and has a non-zero component for $\chi$; so $N(K_\chi)=p^{m(1)}(p^{m(\chi)}-1)>0$.
+Then $N'(\beta(K_\chi))>0$, so $\beta(K_\chi)\cup1$ is the stabiliser in $B$ of an element of $A'$; it is a subgroup of order $2^{k-1}$, hence $\beta(K_\chi)=K_{\chi'}$ for a unique non-trivial character $\chi'$, and $N'(K_{\chi'})=N(K_\chi)$ shows $\chi'\in X'$ and $m'(\chi')=m(\chi)$.
+Put $\varphi(\chi)=\chi'$. The same argument for $\beta^{-1}$ shows that $\varphi:X\to X'$ is a bijection.
+
+For $Y\subseteq X$ the bijection $\beta$ maps $\bigcap_{\chi\in Y}K_\chi$ onto $\bigcap_{\chi\in Y}K_{\varphi(\chi)}$. As $\bigcap_{\chi\in Y}\ker\chi$ has index $|\langle Y\rangle|$ in $B$, we get $|\langle Y\rangle|=|\langle\varphi(Y)\rangle|$.
+Call $Y$ \emph{independent} if $|\langle Y\rangle|=2^{|Y|}$; so $\varphi$ and $\varphi^{-1}$ preserve independence.
+Let $Y_0\subseteq X$ be independent with $\langle Y_0\rangle=\langle X\rangle$. Then $\varphi(Y_0)$ is independent and generates $\langle X'\rangle$ (take $Y=Y_0$ and $Y=X$), so there is an isomorphism $g:\langle X\rangle\to\langle X'\rangle$ that agrees with $\varphi$ on $Y_0$.
+We claim that $g=\varphi$ on $X$. Let $\chi\in X\setminus Y_0$, and let $Y_1\subseteq Y_0$ be the unique subset with $\chi=\prod_{\eta\in Y_1}\eta$.
+The set $Y_1\cup\{\chi\}$ is not independent, but all its proper subsets are: a proper subset that contains $\chi$ and omits some $\eta_0\in Y_1$ can only be dependent if $\chi\in\langle Y_1\setminus\{\eta_0\}\rangle$, which contradicts the uniqueness of $Y_1$.
+Hence the same holds for the set $\varphi(Y_1)\cup\{\varphi(\chi)\}$. In an elementary abelian $2$-group a relation between the elements of such a set involves all of them, so their product is $1$, and $\varphi(\chi)=\prod_{\eta\in Y_1}\varphi(\eta)=g(\chi)$.
+
+Extend $g$ to an automorphism of the group of all characters of $B$. It has the form $\chi\mapsto\chi\circ\gamma$ for an automorphism $\gamma$ of $B$.
+Now $m'(\chi\circ\gamma)=m(\chi)$ for all $\chi$: for $\chi\in X$ by construction, for $\chi=1$ as shown, and for all other $\chi$ both sides are $0$, because $g$ maps $X\cup\{1\}$ onto $X'\cup\{1\}$. This is (c) with $\alpha=\gamma^{-1}$.
+\end{proof}
+So a separating pair of this shape consists of two functions $m$, $m'$ in different orbits of $\operatorname{Aut}(B)=\mathrm{GL}(k,2)$ for which the multisets of Proposition~\ref{prop:elab}(i) agree.
+In the language of codes: the characters occurring in $A$, with their multiplicities, are the $n$ columns of a $k\times n$ matrix over $\F_2$; the element $b\in B$ gives a codeword of weight $n-d(b)$, and $r(c)$ is the sum of $p^{\text{weight}}$ over the $b\ne1$ whose codewords vanish on the support of $c$. The question is whether these weight data determine the matrix up to row operations and permutations of the columns.
+
+\section{Exploratory computations}\label{sec:500}
+The computations in this appendix are searches. No theorem of this article depends on them. The files are in \texttt{exploratory/}, whose \texttt{README.md} states which parts have been rerun.
+
+\paragraph{Pairs up to order 500.}
+A search of all groups of order at most $500$ compared order multisets (in GAP), functional graphs (by an exact isomorphism test) and digraphs of cyclic subgroups (by nauty, using $\sim_2\Rightarrow\sim_3$ from \cite[Theorem~1.7]{FQRR}). It found, up to $\sim_2$, the separating pairs
+\begin{gather*}(288,610)/(288,621),\qquad(432,95)/(432,96),\\ (486,165)/(486,166),\qquad(486,103)/(486,236),\qquad(486,105)/(486,177),\end{gather*}
+where $(486,177)\sim_2(486,238)$.
+For each pair, bijections $f_t$ for all $t$ modulo the exponent are stored and have been checked in GAP, and Remark~\ref{rem:two} describes an obstruction to a simultaneous bijection. That these pairs are separating is therefore a finite computation that can be repeated in seconds. The completeness of the list between $288$ and $500$ rests on the search programs alone and has not been certified.
+The pair of order $432$ consists of groups $3^{1+2}_+\rtimes(C_4\rtimes C_4)$, and the pairs of order $486$ of groups $P\rtimes C_2$ with $|P|=243$.
+\begin{remark}[two exponents suffice for these pairs]\label{rem:two}
+For every pair of the list there are exponents $t_1,t_2$ such that no bijection commutes with both $x\mapsto x^{t_1}$ and $x\mapsto x^{t_2}$ (\texttt{two\_exponents.py}, \texttt{two\_exponents\_sets.py}).
+For the pairs of orders $288$ and $432$ and for $(486,165)/(486,166)$ one may take $(t_1,t_2)=(2,3)$: colour refinement of the structures $(G;\,x\mapsto x^2,\,x\mapsto x^3)$ ends with different colour histograms.
+For $(486,103)/(486,236)$ with $(t_1,t_2)=(3,4)$ and for $(486,105)/(486,177)$ with $(t_1,t_2)=(9,10)$, the obstruction is the one of Proposition~\ref{prop:B2}: the $27$ involutions $y$ fall into $3$ classes of $9$ with equal sets $N(y)=\{x^{t_2}:x^{t_1}=y\}$ in the first group, and into $9$ classes of $3$ in the second.
+For these last pairs colour refinement does not separate the two groups, even with all power maps together.
+\end{remark}
+
+\paragraph{Groups $\F_p^n\rtimes C_2^k$.}
+For $k\le2$ the multiset of the $d(b)$ determines the action up to an automorphism of $B$.
+For larger $k$ the orbits of $\mathrm{GL}(k,2)$ on the functions $m$ of Appendix~\ref{sec:elab} were enumerated and the two multisets of Proposition~\ref{prop:elab}(i) compared.
+No two orbits with the same multisets were found for
+$k=3$: $p=3$, $n\le24$ and $p\in\{5,7\}$, $n\le20$;
+$k=4$: $p=3$, $n\le19$ ($329\,724$ orbits), $p=5$, $n\le16$ and $p=7$, $n\le14$;
+$k=5$: $p=3$, $n\le14$ and $p=5$, $n\le12$;
+$k=6$: $p=3$, $n\le10$.
+Hence, if the program is correct, no separating pair consists of two groups of this shape with the same $p$, $n$, $k$ in these ranges. A second program, which tests $\sim_2$ directly by Proposition~\ref{prop:elab}(ii), gives the same numbers of classes in smaller ranges.
+A one-sided search for other abelian groups $B$ detected no pair in a few small cases. It compares stable colourings, which can refute $\sim_2$ but cannot prove it.
+
+\section*{Statement on the use of AI}
+The human author selected the problem, the priorities and the verification requirements. The search, the proofs, the programs, the Lean formalisation and the text were generated primarily by AI systems (Claude Opus~5.5 and Claude Fable~5.2 in Claude Code, and Codex; the present version was edited with Claude Opus~5.6). The proofs were checked by separate instances of such systems and by the computations described above. No human expert has reviewed them. Software: GAP~4.16.1 with SmallGrp~1.7.0, Python~3.15, nauty~2.9.3 (certificate generator and exploratory search only), Lean~4.33.1 with Mathlib~v4.33.1. The history of the work is archived at \url{https://github.com/andebians/math-experiments}, experiment~004.
+
+\begin{thebibliography}{99}
+\bibitem{FQRR} A.~Fernandes, C.~Qureshi, L.~Reis, S.~Ribas, \emph{On a class of combinatorial group invariants}, preprint, 2026. \href{https://arxiv.org/abs/2609.20516v1}{arXiv:2609.20516v1}.
+\bibitem{Tru} the-omega-institute, \emph{Finite groups with separately isomorphic power maps and no simultaneous power bijection}, note in the repository \texttt{trureturing}, merged on 2 November 2026. \href{https://github.com/the-omega-institute/trureturing/pull/25548}{Pull request 25548}; \href{https://github.com/the-omega-institute/trureturing/blob/1eca2c1398808673d9cea89aa0833e81de4e12d9/docs/develop/theory/FINITE_GROUP_POWER_MAP_SEPARATION.md}{text at the merged commit}.
+\bibitem{TruLean} the-omega-institute, \emph{PowerMapSeparation.lean}, Lean~4 formalisation of the pair of order $4374$ in the repository \texttt{trureturing}, merged on 19 November 2026. \href{https://github.com/the-omega-institute/trureturing/pull/31679}{Pull request 31679}; \href{https://github.com/the-omega-institute/trureturing/blob/2023f8f9c15c1fc682c7cc8ed48e7e48b2fc8f26/D5/S3/FiniteGroups/PowerMaps/PowerMapSeparation.lean\#L600-L614}{final theorem at the merged commit}.
+\bibitem{TruIssue} the-omega-institute, \emph{Research: separate versus simultaneous power-map isomorphisms (Problem 6.1)}, issue in the repository \texttt{trureturing}, 18 September 2026. \href{https://github.com/the-omega-institute/trureturing/issues/8578}{Issue 8578}.
+\bibitem{DM} Google DeepMind, \emph{formal-papers-2026}, Lean~4 repository, directory \texttt{arxiv/2609.20516}, 2026. \url{https://github.com/google-deepmind/formal-papers-2026}.
+\bibitem{Lar} M.~Larson, \emph{Power maps in finite groups}, Integers 19 (2019), Paper A58. \href{https://arxiv.org/abs/1707.06696}{arXiv:1707.06696}. (Numbering of the journal version.)
+\bibitem{QR} C.~Qureshi, L.~Reis, \emph{On the functional graph of the power map over finite groups}, Discrete Math. 346 (2023), no.~7, 113393. \href{https://doi.org/10.1016/j.disc.2023.113393}{doi:10.1016/j.disc.2023.113393}. (Numbering of \href{https://arxiv.org/abs/2107.00584v2}{arXiv:2107.00584v2}.)
+\bibitem{FR} A.~Fernandes, L.~Reis, \emph{Digraphs of power maps over finite nilpotent groups}, Discrete Math. 347 (2024), no.~7, 114000. \href{https://doi.org/10.1016/j.disc.2024.114000}{doi:10.1016/j.disc.2024.114000}.
+\bibitem{MS} M.~Mirzargar, R.~Scapellato, \emph{Finite groups with the same power graph}, Comm. Algebra 50 (2022), no.~4, 1400--1406. \href{https://doi.org/10.1080/00927872.2021.1981921}{doi:10.1080/00927872.2021.1981921}. (Numbering of \href{https://arxiv.org/abs/2010.15038v1}{arXiv:2010.15038v1}.)
+\bibitem{Rob} D.~J.~S.~Robinson, \emph{A Course in the Theory of Groups}, 2nd ed., Graduate Texts in Mathematics 80, Springer, 1996. \href{https://doi.org/10.1007/978-1-4419-8594-1}{doi:10.1007/978-1-4419-8594-1}.
+\bibitem{Wil} J.~B.~Wilson, \emph{The threshold for subgroup profiles to agree is logarithmic}, Theory Comput. 15 (2019), Paper 19, 1--25. \href{https://doi.org/10.4086/toc.2019.v015a019}{doi:10.4086/toc.2019.v015a019}. (Numbering of \href{https://arxiv.org/abs/1612.01444v2}{arXiv:1612.01444v2}.)
+\bibitem{Ber066} A.~Bernhard, \emph{Reconstructing power maps from exponent pairs}, preprint, 2026. \href{https://certxiv.org/abs/certxiv:2612.00066}{certxiv:2612.00066}.
+\bibitem{Ber126} A.~Bernhard, \emph{Reconstruction from two power maps in finite groups}, preprint, 2026. \href{https://certxiv.org/abs/certxiv:2612.00126}{certxiv:2612.00126}.
+\end{thebibliography}
+\end{document}

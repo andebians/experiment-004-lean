@@ -19,6 +19,13 @@
 ##  no other external program, no theorem of the source paper).  The last line
 ##  of the output is "FINAL RESULT: PASS" or "FINAL RESULT: FAIL".
 ##
+##  Terminology.  A "block" is a set of groups that the certificate joins by
+##  explicit bijections; the certificate format counts blocks in the field
+##  P2CLASSES.  Checking the bijections shows that a block lies inside one
+##  ~2-class.  That two blocks lie in DIFFERENT ~2-classes needs a separate
+##  argument: some Gamma_t that differs (part 1, and 14 of the 15 pairs of the
+##  control), or a simultaneous invariant (part 3, the remaining control pair).
+##
 ##  What is checked (see README.md for what this does and does not establish):
 ##
 ##   (a) COMPLETENESS.  For every non-prime-power n in [2..287] the classes of
@@ -30,13 +37,18 @@
 ##       being computed from the group multiplication.  (x^t depends only on
 ##       t mod exp(G) and exp(R) = exp(G), so this covers all integers t.)
 ##   (c) SEPARATION.  For any two representatives R, R' of different
-##       ~2-classes of the certificate inside one order-multiset class, a
+##       blocks of the certificate inside one order-multiset class, a
 ##       complete isomorphism invariant of Gamma_t is computed for every
 ##       t in [0..exp-1] and a t with different invariants is printed.
 ##       If there is none, this is reported loudly and the result is FAIL.
 ##   (d) POSITIVE CONTROL.  The same code is run on the order-multiset class
 ##       of SmallGroup(288,610); it must report exactly the pair
-##       SmallGroup(288,610), SmallGroup(288,621) as not separated.
+##       SmallGroup(288,610), SmallGroup(288,621) as not separated by the
+##       individual power maps (14 of the 15 pairs of representatives are).
+##   (e) SIMULTANEOUS OBSTRUCTION.  For this last pair the invariant Phi of
+##       simultaneous power-preserving bijections is computed; it must be 24
+##       and 0.  Parts (d), (e) are controls at order 288; the lower bound is
+##       the result of (a)-(c) alone.
 ##   (0) SELF-TESTS.  Before anything else the canonical form of functional
 ##       graphs used in (c) is compared with brute-force isomorphism for all
 ##       maps on at most 6 points.  During (c) every group joined to its
@@ -401,7 +413,7 @@ VerifyOrder := function(n, fname, restrict)
           Print("  !!!!!!!! NOT SEPARATED: SmallGroup(", n, ",", reps[a], ") and SmallGroup(", n, ",",
                 reps[bb], ") have identical Gamma_t invariants for all t in [0..", e - 1,
                 "] and the certificate contains no power-preserving bijection between them",
-                " (they are representatives of different ~2-classes) !!!!!!!!\n");
+                " (they represent different blocks; this alone does not decide ~2) !!!!!!!!\n");
         else
           res.sep := res.sep + 1;
           Add(res.witnesses, t0);
@@ -440,14 +452,14 @@ for n in [2 .. LIMIT - 1] do
   PER_ORDER[n] := r;
   Print("order ", n, ": ", r.lib, " groups in the library, ", r.nonnil, " non-nilpotent, ",
         r.classes, " order-multiset classes with >= 2 groups (", r.groups, " groups); certificate: ",
-        r.p2, " ~2-classes, ", r.bij, " bijections verified, ", r.sep,
+        r.p2, " blocks, ", r.bij, " bijections verified, ", r.sep,
         " representative pairs separated, ", Length(r.unsep), " NOT separated");
   if not r.ok then Print("  -- ERRORS"); fi;
   Print("\n");
   if not r.ok or Length(r.unsep) > 0 then MAIN_OK := false; fi;
   # every group is either a representative or the source of exactly one verified bijection
   if r.ok and r.p2 + r.bij <> r.groups then
-    Print("  ERROR: order ", n, ": groups <> ~2-classes + verified bijections\n");
+    Print("  ERROR: order ", n, ": groups <> blocks + verified bijections\n");
     MAIN_OK := false;
   fi;
   TOT.orders := TOT.orders + 1;
@@ -490,7 +502,7 @@ Print("  of which non-nilpotent:                             ", TOT.nonnil, "\n"
 Print("orders with an order-multiset class of >= 2 groups:   ", TOT.ordersWithClasses, "\n");
 Print("order-multiset classes with >= 2 groups (recomputed): ", TOT.classes, "\n");
 Print("groups in these classes (recomputed):                 ", TOT.groups, "\n");
-Print("~2-classes in the certificate:                        ", TOT.p2, "\n");
+Print("blocks in the certificate:                            ", TOT.p2, "\n");
 Print("bijections verified:                                  ", TOT.bij, "\n");
 Print("equalities f(x^t) = f(x)^t checked:                   ", TOT.eqs, "\n");
 Print("members with the same forms as their representative:  ", TOT.cons, " of ", TOT.bij,
@@ -517,22 +529,23 @@ Print("\nPART 2: positive control, order ", CONTROL[1], ", order-multiset class 
       CONTROL[1], ",", CONTROL[2], ")\n");
 r := VerifyOrder(CONTROL[1], CONTROL_FILE, CONTROL[2]);
 Print("order ", CONTROL[1], " (one class only): ", r.groups, " groups; certificate: ", r.p2,
-      " ~2-classes, ", r.bij, " bijections verified, ", r.sep, " representative pairs separated, ",
+      " blocks, ", r.bij, " bijections verified; of ", r.p2 * (r.p2 - 1) / 2,
+      " pairs of representatives ", r.sep, " are separated by an individual Gamma_t, ",
       Length(r.unsep), " NOT separated\n");
 Print("smallest separating t, [t, number of pairs]: ", Collected(r.witnesses), "\n");
 CONTROL_OK := r.ok and r.classes = 1 and r.unsep = [CONTROL];
 if CONTROL_OK then
   Print("PART 2 RESULT: AS EXPECTED -- the only pair of representatives not separated is SmallGroup(",
         CONTROL[1], ",", CONTROL[2], "), SmallGroup(", CONTROL[1], ",", CONTROL[3],
-        "): identical complete Gamma_t invariants for all t, and no power-preserving bijection",
-        " between them in the control certificate\n");
+        "): identical complete Gamma_t invariants for all t, hence ~5; whether they are ~2 is not",
+        " decided by this part (see part 3)\n");
 else
   Print("PART 2 RESULT: NOT AS EXPECTED (expected the single unseparated pair ", CONTROL, ", found ",
         r.unsep, ", ok = ", r.ok, ")\n");
 fi;
 
 #############################################################################
-##  PART 3 (informational, not used for the result): the control pair is not ~2
+##  PART 3: simultaneous obstruction, the control pair is not ~2
 #############################################################################
 # Phi(K) = #{ x in K : |x| = 12, r(x^6) = 84, s(x^4) = 19 }, where
 #   r(z) = #{ y : |y| = 4, y^2 = z },   s(a) = #{ y : |y| = 6, y^4 = a }.
@@ -552,10 +565,17 @@ PhiInvariant := function(pw)
   return Number([1 .. n], x -> ord[x] = 12 and r[pw[x][7]] = 84 and s[pw[x][5]] = 19);
 end;
 
-Print("\nPART 3 (informational): Phi(SmallGroup(", CONTROL[1], ",", CONTROL[2], ")) = ",
-      PhiInvariant(PowerTable(CONTROL[1], CONTROL[2])), ", Phi(SmallGroup(", CONTROL[1], ",",
-      CONTROL[3], ")) = ", PhiInvariant(PowerTable(CONTROL[1], CONTROL[3])),
-      "  (different values: the control pair is not ~2)\n");
+PHI := List(CONTROL{[2, 3]}, i -> PhiInvariant(PowerTable(CONTROL[1], i)));
+PHI_OK := PHI = [24, 0];
+Print("\nPART 3: simultaneous obstruction for the pair left open by part 2\n");
+Print("Phi(SmallGroup(", CONTROL[1], ",", CONTROL[2], ")) = ", PHI[1], ", Phi(SmallGroup(", CONTROL[1], ",",
+      CONTROL[3], ")) = ", PHI[2], " (expected 24 and 0; Phi is invariant under simultaneous",
+      " power-preserving bijections)\n");
+if PHI_OK then
+  Print("PART 3 RESULT: AS EXPECTED -- the two groups are not ~2\n");
+else
+  Print("PART 3 RESULT: NOT AS EXPECTED\n");
+fi;
 
 #############################################################################
 
@@ -573,7 +593,10 @@ if T_WALL0 <> fail then
   Print("; wall-clock time: ", QuoInt(WallClock() - T_WALL0, 1000000), " ms");
 fi;
 Print("\n");
-if SELFTEST_OK and MAIN_OK and CONTROL_OK and DICT_OK then
+Print("SUMMARY: self-test ", SELFTEST_OK, "; lower bound, orders < ", LIMIT, " (part 1) ", MAIN_OK,
+      "; control, individual maps (part 2) ", CONTROL_OK, "; control, simultaneous obstruction (part 3) ",
+      PHI_OK, "; dictionaries ", DICT_OK, "\n");
+if SELFTEST_OK and MAIN_OK and CONTROL_OK and PHI_OK and DICT_OK then
   Print("FINAL RESULT: PASS\n");
 else
   Print("FINAL RESULT: FAIL\n");

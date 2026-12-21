@@ -1,34 +1,77 @@
-# Experiment 004 — certXiv revision 2 artifacts
+# Two groups of order 288 with isomorphic power-map digraphs but no simultaneous power-preserving bijection
 
-[certXiv article](https://certxiv.org/abs/certxiv:2612.00056) · [original experiment and manuscript](https://github.com/andebians/math-experiments/tree/0fa68d6e1923998b9ceea402be69581bb25a891e2b9e91d68c8d35d8f2126a14/experiments/004)
+Proof and verification package for the article [certxiv:2612.00056](https://certxiv.org/abs/certxiv:2612.00056).
+The certXiv record names the commit that belongs to each version. The article is in [`paper/`](paper/).
 
-This package preserves the Lean source and dependency pins of [certXiv v1 commit `9db31f902c7d9dfc97625fa0dbcfb2bc9215dac3`](https://github.com/andebians/experiment-004-lean/tree/9db31f902c7d9dfc97625fa0dbcfb2bc9215dac3). [File checksums](checks/lean-source.sha256) identify the checked Lean inputs.
+Two finite groups are compared through their power maps x -> x^t. **Individually equivalent** (~5): for each integer
+t there is a bijection that commutes with x -> x^t. **Simultaneously equivalent** (~2): one bijection commutes with
+all of them. A pair that is ~5 and not ~2 is called *separating*.
 
-## Lean claims
+## Results and their evidence
 
-| Declaration | Scope |
-| --- | --- |
-| [`PowerMaps.main`](PowerMaps/Main.lean#L32) | Separation for the cyclic family with odd m ≥ 3. |
-| [`PowerMaps.problem_6_1`](PowerMaps/Main.lean#L48) | Existence of a separating pair of finite groups of order 288. |
+Four kinds of evidence occur. None inherits the status of another.
 
-Run `./verify.sh` with Elan, Git and Python 3 on your path. This builds the package, prints the actual axiom dependencies of the audited declarations, and replays the seven proof modules. The toolchain and dependency revisions are pinned. [Upstream author clean-build and kernel transcript](https://github.com/andebians/math-experiments/blob/0fa68d6e1923998b9ceea402be69581bb25a891e2b9e91d68c8d35d8f2126a14/experiments/004/lean/logs/verify_technical_correction_2026-12-09.log). The [fresh standalone replay](checks/logs/lean-clean-replay.log) ran from a clean checkout of the certXiv v1 commit and records the successful build, the axiom output for both named theorems, and a successful kernel check. Mathlib caches are optional. For an existing checkout with its dependencies available, run `SKIP_CACHE=1 ./verify.sh` to skip fetching prebuilt artifacts.
+| | statement | evidence | where | result |
+|---|---|---|---|---|
+| 1 | For all odd m >= 3 the groups G(m), H(m) of order 32m² are separating; m = 3 gives a pair of order 288 | **Lean 4 theorem** (also a written proof) | [`PowerMaps/Main.lean`](PowerMaps/Main.lean): `PowerMaps.main`, `PowerMaps.problem_6_1` | builds; axioms `propext`, `Classical.choice`, `Quot.sound`; kernel replay PASS |
+| 2 | No separating pair has order below 288 | written lemmas plus a **GAP computation** over the SmallGroups library, orders 2 to 287 | [`minimality/`](minimality/README.md) | 4429 groups, 683 bijections, 3517 separations, 0 open pairs, `FINAL RESULT: PASS` |
+| 3 | The pair of order 288 is SmallGroup(288,610), SmallGroup(288,621) | **GAP identification** | [`code/family_a_ids.g`](code/family_a_ids.g), [`pair-288/`](pair-288/check_pair.g) | `[288,610]`, `[288,621]`, `PAIR RESULT: PASS` |
+| 4 | Further pairs up to order 500; searches among F_p^n : C_2^k | **exploratory searches**, no theorem | [`exploratory/`](exploratory/README.md) | certificates for the listed pairs valid; completeness of the list not certified |
 
-The order-288 Lean theorem establishes existence. Minimality, the catalogue identifiers and the assertion about squares and cubes use separate evidence.
+The other theorems of the article (all abelian B of odd order, two exponents, the second family, classes without
+separating pairs) have written proofs only, with finite checks in [`code/`](code/). No human expert has refereed them.
 
-## GAP minimality certificate
+## Commands
 
-[Certificate documentation](minimality/README.md) · [certificate data](minimality/cert/) · [control](minimality/control/) · [GAP verifier](minimality/verify_minimality.g)
+| purpose | command | time | expected last line |
+|---|---|---|---|
+| the pair of order 288 | `gap -q -A -b pair-288/check_pair.g` | 1 s | `PAIR RESULT: PASS` |
+| the pairs of orders 288 and 800 without GAP | `python3 pair-288/check_pair.py` | 1 s | `PAIR CHECK: PASS` |
+| the lower bound, orders 2 to 287, and the control at 288 | `cd minimality && gap -q -A -b verify_minimality.g` | 15 s | `FINAL RESULT: PASS` |
+| both, with checksums and identifiers | `./verify-gap.sh` (set `GAP` to choose the executable) | 20 s | `GAP checks: PASS` |
+| the Lean theorem | `./verify.sh` (`SKIP_CACHE=1` if the dependencies are present) | minutes, plus the Mathlib download | `Lean kernel replay: PASS` |
 
-Run `./verify-gap.sh` with GAP 4.16.1 and SmallGrp 1.7.0. The script verifies the certificate checksums, requires the verifier's exact final PASS line, and runs the SmallGroup identification script for the family presentations. Set `GAP` to the executable path to select a specific GAP installation.
+Versions: Lean 4.33.1 and Mathlib v4.33.1 (pinned in `lean-toolchain` and `lake-manifest.json`), GAP 4.16.1 with
+SmallGrp 1.7.0, Python 3.15. Complete transcripts with an index: [`checks/logs/`](checks/logs/README.md) and
+[`minimality/logs/`](minimality/logs/README.md).
 
-The fresh run on 10 December 2026 checked 683 bijections, 3,555,130 power equalities, and 3,517 distinctions between representatives below order 288. The separate identification run returned `[288, 610]` and `[288, 621]` for the presentations at m = 3. [GAP environment](checks/logs/gap-environment.txt) · [Verifier output](checks/logs/gap-replay.log) · [Identification script](code/family_a_ids.g) · [Identifier output](checks/logs/gap-identifications.log)
+## The lower bound by ranges of orders
 
-The computation assumes the completeness and correctness of GAP's SmallGroups library for the relevant orders. The certificate covers the lower bound below 288. The list through 500 in the manuscript is a separate earlier computation. certXiv's runner checks supported artifact types and does not execute GAP files.
+| orders | groups | non-nilpotent | classes | groups in classes | blocks | bijections | pairs separated | not separated |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2-128 | 864 | 618 | 67 | 207 | 149 | 58 | 149 | 0 |
+| 129-192 | 2374 | 1914 | 244 | 1434 | 901 | 533 | 3158 | 0 |
+| 193-287 | 1191 | 943 | 127 | 346 | 254 | 92 | 210 | 0 |
+| total | 4429 | 3475 | 438 | 1987 | 1304 | 683 | 3517 | 0 |
 
-## Earlier sources
+Only orders that are not prime powers are listed (nilpotent groups are covered by a written proof). A *class* consists
+of at least two non-nilpotent groups of one order with equal multisets of element orders. A *block* consists of groups
+joined by stored bijections.
 
-- Fernandes, Qureshi, Reis and Ribas. [Theorems 1.7–1.8](https://arxiv.org/html/2609.20516v1#S1), [nilpotent-group proof](https://arxiv.org/html/2609.20516v1#S4), [Problem 6.1](https://arxiv.org/html/2609.20516v1#S6).
-- The order-4374 example. [Power-map calculation and joint obstruction](https://github.com/the-omega-institute/trureturing/blob/1eca2c1398808673d9cea89aa0833e81de4e12d9/docs/develop/theory/FINITE_GROUP_POWER_MAP_SEPARATION.md#L205-L298) and [Lean theorem](https://github.com/the-omega-institute/trureturing/blob/2023f8f9c15c1fc682c7cc8ed48e7e48b2fc8f26/D5/S3/FiniteGroups/PowerMaps/PowerMapSeparation.lean#L600-L614).
-- Earlier computation through order 192. [Issue 8578, final bounded result and final residual pair](https://github.com/the-omega-institute/trureturing/issues/8578).
+**Control at order 288.** The seven groups with the order multiset of SmallGroup(288,610) form 6 blocks, so 15 pairs
+of representatives. An individual power map separates 14 of them. The last pair, (610, 621), agrees for every
+individual power map and is separated by an independent invariant of simultaneous bijections. The other groups of order
+288 are not examined.
 
-`PowerMaps/Defs.lean` retains attribution and the list of changes for the reused definitions. The accompanying [Apache 2.0 licence](LICENSE-APACHE-2.0) applies to the material so marked.
+The computation assumes that GAP and the verifier compute correctly and that the SmallGroups library is complete for
+the orders used.
+
+## What the Lean theorem says
+
+`PowerMaps.main : Odd m -> 3 <= m -> Rel₅ (G m) (H m) ∧ ¬ Rel₂ (G m) (H m)`, for B = Z/m. `PowerMaps.problem_6_1`
+states that two groups with 288 elements satisfy `Rel₅` and not `Rel₂`. `PowerMaps/Presentation.lean` connects the
+concrete groups to the generators and relations of the article. **Not formalised:** non-cyclic B, the statement about
+two exponents, the second family, the classes without separating pairs, minimality, and the catalogue identifiers.
+
+The Lean files are unchanged since the first certXiv version ([checksums](checks/lean-source.sha256)). Comments
+in `PowerMaps/Family.lean` and `PowerMaps/Presentation.lean` mention `gap/family_a_ids.g`; the script is
+`code/family_a_ids.g`.
+
+## Origin of the definitions and earlier work
+
+`PowerMaps/Defs.lean` adapts definitions from Google DeepMind's
+[formal-papers-2026](https://github.com/google-deepmind/formal-papers-2026) (Apache License 2.0, see
+[LICENSE-APACHE-2.0](LICENSE-APACHE-2.0) and the header of the file). The first separating pair, of order 4374, and its
+Lean proof are due to the-omega-institute, which also completed a search through order 192. The article gives
+the references. The history of the work is archived in
+[math-experiments, experiment 004](https://github.com/andebians/math-experiments/tree/main/experiments/004).

@@ -12,3 +12,7 @@ trap 'rm -f "$transcript"' EXIT
 cat "$transcript"
 test "$(tail -n 1 "$transcript")" = "FINAL RESULT: PASS"
 "$gap_bin" -q -A -b code/family_a_ids.g
+pair=$("$gap_bin" -q -A -b pair-288/check_pair.g < /dev/null)
+printf '%s\n' "$pair"
+test "$(printf '%s\n' "$pair" | tail -n 1)" = "PAIR RESULT: PASS"
+echo "GAP checks: PASS"

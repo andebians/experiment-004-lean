@@ -15,16 +15,45 @@ One has ~2 ⇒ ~5 ⇒ ~6. The statement certified here is
 SmallGroup(288,610) and SmallGroup(288,621) are such a pair (parts 2 and 3 of the verifier, see below),
 so 288 is the smallest order at which ~5 and ~2 differ.
 
+This is a finite computation with GAP that depends on the SmallGroups library. It is not part of the Lean
+proof and is not checked by Lean.
+
+## Result at a glance
+
+| orders | non-prime-power orders | groups | non-nilpotent | classes | groups in classes | blocks | bijections | pairs separated | smallest t = 2 / 3 / 6 | not separated |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2-128 | 83 | 864 | 618 | 67 | 207 | 149 | 58 | 149 | 147 / 1 / 1 | 0 |
+| 129-192 | 51 | 2374 | 1914 | 244 | 1434 | 901 | 533 | 3158 | 3153 / 3 / 2 | 0 |
+| 193-287 | 75 | 1191 | 943 | 127 | 346 | 254 | 92 | 210 | 210 / 0 / 0 | 0 |
+| **2-287** | **209** | **4429** | **3475** | **438** | **1987** | **1304** | **683** | **3517** | **3510 / 4 / 3** | **0** |
+
+Last line of the transcript: `FINAL RESULT: PASS`. A *class* is an order-multiset class with at least two
+non-nilpotent groups; *pairs separated* counts pairs of block representatives. The table is printed by
+`python3 summarize_log.py logs/2026-12-21/verify.log`.
+
+**Control at order 288** (seven groups, not part of the lower bound). They form 6 blocks, hence 15 pairs of
+representatives. An individual power map separates 14 of them. The pair (610, 621) is not separated by any
+individual power map; an independent invariant of simultaneous bijections (part 3) separates it. The control
+does not examine the other groups of order 288.
+
+## Terminology
+
+A **block** is a set of groups joined by the stored power-preserving bijections; it is a statement about the
+certificate. A **~2-class** is a mathematical equivalence class. Members of one block are ~2. Different
+blocks are different ~2-classes only after a separation has been proved: below 288 by part 1 (c), for the
+control pair (610, 621) by part 3. The keyword `P2CLASSES` in the certificate files is a historical name for
+the number of blocks; the files were left unchanged.
+
 ## What is proved on paper and what is computed
 
-Proved on paper, in the section on minimality of the note (`../note.pdf`: the lemmas on order multisets and on
+Proved on paper, in the section on minimality of the paper (`../paper/004.pdf`: the lemmas on order multisets and on
 nilpotency, the tree lemma and the proposition on nilpotent groups), and **not** checked by the verifier:
 
 1. ~5 ⇒ ~6. (Elementary: the number of loops of Γ_{d+1}(G) is #{x : x^d = 1}, and these numbers for
    all d determine the multiset of element orders.)
 2. The multiset of element orders determines whether a group is nilpotent.
 3. For nilpotent groups ~5 implies ~2 (Theorem 1.8 of the source paper, arXiv:2609.20516; a short proof is
-   given in the note).
+   given in the paper).
 
 By 1–3 a pair with G ~5 H and not G ~2 H consists of two non-isomorphic, **non-nilpotent** groups of
 the same **non-prime-power** order with the same order multiset.
@@ -59,9 +88,11 @@ In particular the blocks are at the same time the ~2-classes and the ~5-classes 
 | `export_powers.g`, `gen_cert.py` | the generator (GAP export, then Python 3 with nauty's `dreadnaut`); not trusted |
 | `direct_check.g` | optional second check of all stored bijections, GAP only, written differently (directly on group elements, t from −exp to 2·exp) |
 | `test_verifier.py` | negative tests: the unchanged verifier must reject 15 damaged copies of the certificate |
-| `compare_previous_audit.py` | comparison of the ~2-classes with the audit of revision 1 (`../logs/audit_min.log`, `../code/audit_192_pairs.g`) |
+| `compare_previous_audit.py` | comparison of the blocks with the audit of revision 1 (`../logs/audit_min.log`, `../code/audit_192_pairs.g`) |
+| `summarize_log.py` | prints the table above from a transcript; checks nothing |
+| `count_block_pairs.py` | counts pairs of groups in a common block (69, 1031 and 103 in the three ranges), for comparison with an earlier independent search; checks nothing |
 | `SHA256SUMS` | checksums of the certificate, the control file, the programs and this README (`shasum -a 256 -c SHA256SUMS`) |
-| `logs/` | logs of the export, the generator, the complete verifier run, the negative tests and the cross-checks |
+| `logs/` | transcripts, see `logs/README.md`; the current ones are in `logs/2026-12-21/` |
 | `work/` | intermediate data of the generator (power sequences exported from GAP, about 10 MB); regenerable, not part of the certificate, may be deleted |
 
 Choice of packaging: **one uncompressed text file per order** (GAP reads them without any package or
@@ -76,8 +107,8 @@ SmallGroups library as shipped with GAP 4.16.1 (SmallGrp 1.7.0).
 ```
 # comment
 ORDER <n> CLASSES <c> GROUPS <g>
-CLASS <k> GROUPS <g_k> P2CLASSES <p_k>     k = 1..c, classes in order of their smallest id
-REP <r>                                    a block (~2-class) with representative SmallGroup(n,r)
+CLASS <k> GROUPS <g_k> P2CLASSES <p_k>     p_k = number of blocks; k = 1..c, classes in order of their smallest id
+REP <r>                                    a block with representative SmallGroup(n,r)
 BIJ <i> <r> : v_1 v_2 ... v_n              a bijection f: SmallGroup(n,i) -> SmallGroup(n,r)
 ...
 END <n>
@@ -89,7 +120,7 @@ the `REP` line preceding it; a `REP` line belongs to the `CLASS` line preceding 
 class occurs exactly once, either in a `REP` line or as the source `i` of a `BIJ` line. The
 representative of a block is its smallest id; blocks and members are listed by increasing id.
 
-`cert/INDEX.txt`: lines `n c g p b` (classes, groups, ~2-classes, bijections of order n; zeros for the
+`cert/INDEX.txt`: lines `n c g p b` (classes, groups, blocks, bijections of order n; zeros for the
 184 orders without a class, for which there is no file) and the line `TOTAL 209 438 1987 1304 683`.
 
 The files are data only. The verifier parses them token by token (decimal integers and the keywords
@@ -104,10 +135,10 @@ gap -q -A -b verify_minimality.g > verify.log
 tail -1 verify.log
 ```
 
-Run time: about 9 seconds on one core, well below 1 GB of memory. The last line is
+Run time: about 15 seconds on one core, well below 1 GB of memory. The last line is
 `FINAL RESULT: PASS` or `FINAL RESULT: FAIL` (GAP's exit status is 0 in both cases; if GAP stops with
-an error there is no such line, which counts as a failure). Expected end of the output
-(`logs/verify.log` is the complete log of such a run):
+an error there is no such line, which counts as a failure). Expected end of the output, with the `SEP`
+lines left out (complete transcript: `logs/2026-12-21/verify.log`):
 
 ```
 SUMMARY OF PART 1 (orders < 288)
@@ -117,7 +148,7 @@ groups of these orders in the SmallGroups library:    4429
 orders with an order-multiset class of >= 2 groups:   25
 order-multiset classes with >= 2 groups (recomputed): 438
 groups in these classes (recomputed):                 1987
-~2-classes in the certificate:                        1304
+blocks in the certificate:                            1304
 bijections verified:                                  683
 equalities f(x^t) = f(x)^t checked:                   3555130
 members with the same forms as their representative:  683 of 683 (consistency check of the invariant)
@@ -129,16 +160,19 @@ rooted-tree codes / functional-graph codes in use:    2085 / 5832
 PART 1 RESULT: PASS -- ...
 
 PART 2: positive control, order 288, order-multiset class of SmallGroup(288,610)
-  !!!!!!!! NOT SEPARATED: SmallGroup(288,610) and SmallGroup(288,621) have identical Gamma_t invariants for all t in [0..11] and the certificate contains no power-preserving bijection between them (they are representatives of different ~2-classes) !!!!!!!!
-order 288 (one class only): 7 groups; certificate: 6 ~2-classes, 1 bijections verified, 14 representative pairs separated, 1 NOT separated
+  !!!!!!!! NOT SEPARATED: SmallGroup(288,610) and SmallGroup(288,621) have identical Gamma_t invariants for all t in [0..11] and the certificate contains no power-preserving bijection between them (they represent different blocks; this alone does not decide ~2) !!!!!!!!
+order 288 (one class only): 7 groups; certificate: 6 blocks, 1 bijections verified; of 15 pairs of representatives 14 are separated by an individual Gamma_t, 1 NOT separated
 smallest separating t, [t, number of pairs]: [ [ 2, 14 ] ]
-PART 2 RESULT: AS EXPECTED -- ...
+PART 2 RESULT: AS EXPECTED -- the only pair of representatives not separated is SmallGroup(288,610), SmallGroup(288,621): identical complete Gamma_t invariants for all t, hence ~5; whether they are ~2 is not decided by this part (see part 3)
 
-PART 3 (informational): Phi(SmallGroup(288,610)) = 24, Phi(SmallGroup(288,621)) = 0  (different values: the control pair is not ~2)
+PART 3: simultaneous obstruction for the pair left open by part 2
+Phi(SmallGroup(288,610)) = 24, Phi(SmallGroup(288,621)) = 0 (expected 24 and 0; Phi is invariant under simultaneous power-preserving bijections)
+PART 3 RESULT: AS EXPECTED -- the two groups are not ~2
 
 dictionaries of codes: 2091 rooted trees, 5853 functional graphs; keys strictly sorted and codes pairwise distinct: true
 
 CPU time: ... ms; wall-clock time: ... ms
+SUMMARY: self-test true; lower bound, orders < 288 (part 1) true; control, individual maps (part 2) true; control, simultaneous obstruction (part 3) true; dictionaries true
 FINAL RESULT: PASS
 ```
 
@@ -146,7 +180,7 @@ Before the summary the log has one line per order (209 lines) and one line `SEP 
 pair of representatives (3517 lines in part 1, 14 in part 2): Γ_t(SmallGroup(n,i)) ≇ Γ_t(SmallGroup(n,j)),
 t being the smallest such t in [0, exp−1].
 
-`FINAL RESULT: PASS` means: part 0 passed, part 1 passed, part 2 came out as expected, and the
+`FINAL RESULT: PASS` means: part 0 passed, part 1 passed, parts 2 and 3 came out as expected, and the
 dictionaries passed their integrity check.
 
 ## What the verifier does
@@ -186,16 +220,17 @@ source paper, and no code or data of the generator other than the certificate fi
   order-multiset class of SmallGroup(288,610) (7 groups: ids 228, 607, 609, 610, 617, 620, 621), with
   `control/o288_class610.txt` as certificate (6 blocks, one bijection 617 → 607). Expected and required:
   exactly one pair of representatives is not separated, namely 610 and 621, which have identical
-  canonical forms of Γ_t for all t in [0, 11]; they are representatives of different blocks, so the
-  control certificate contains no power-preserving bijection between them.
-- **Part 3, informational.** Φ(K) = #{x ∈ K : |x| = 12, r(x^6) = 84, s(x^4) = 19}, with
+  canonical forms of Γ_t for all t in [0, 11]; they are representatives of different blocks. Part 2
+  proves that they are ~5; it does not decide whether they are ~2.
+- **Part 3, simultaneous obstruction.** Φ(K) = #{x ∈ K : |x| = 12, r(x^6) = 84, s(x^4) = 19}, with
   r(z) = #{y : |y| = 4, y² = z} and s(a) = #{y : |y| = 6, y⁴ = a}, is invariant under power-preserving
-  bijections (they preserve element orders). Φ = 24 for SmallGroup(288,610) and Φ = 0 for
-  SmallGroup(288,621), so the control pair is not ~2. This line does not enter the result.
+  bijections (they preserve element orders). Required: Φ = 24 for SmallGroup(288,610) and Φ = 0 for
+  SmallGroup(288,621), so the control pair is not ~2. Until December 2026 this part was marked
+  informational and did not enter the result; it is now required for `PASS`.
 
 ## What is and is not established
 
-Established by a `PASS`, assuming that GAP computes correctly and that the SmallGroups library contains
+Established by a `PASS`, assuming that GAP computes correctly, that the verifier is correct, and that the SmallGroups library contains
 every group of each order n < 288 exactly once up to isomorphism:
 
 - For each of the 438 classes C (1987 groups in 25 orders) the partition into 1304 blocks is the
@@ -212,14 +247,15 @@ every group of each order n < 288 exactly once up to isomorphism:
 Not established here:
 
 - Items 1–3 above (the nilpotent case, including all prime-power orders, is not examined at all).
-- The correctness of GAP 4.16.1 and of the SmallGroups library.
+- The correctness of the verifier, of GAP 4.16.1 and of the SmallGroups library.
 - Anything about orders ≥ 288 other than the one class of the control. In particular this directory
   does not show that (610, 621) is the only pair of order 288, and the explicit bijections f_t for that
-  pair are stored elsewhere (`../certificates/cert_288_610_621.g`), not here.
+  pair are stored elsewhere (`../pair-288/cert_288_610_621.g`,
+  checked by `../pair-288/check_pair.g`), not here.
 - The certificate depends on the order of `AsSSortedList` and on the numbering of the SmallGroups
   library. With another version of GAP or SmallGrp the stored position lists may no longer fit; the
-  verifier would then report errors (it cannot wrongly report PASS), and the certificate would have to be
-  regenerated.
+  verifier would then report `FAIL`, because it recomputes every class and every equality, and the
+  certificate would have to be regenerated.
 
 ## The generator (not trusted)
 
@@ -248,7 +284,7 @@ in `logs/export_*.log`) and 6 s for `gen_cert.py`.
 
 ## Tests and cross-checks (all logged in `logs/`)
 
-- `logs/verify.log`: complete verifier run, with CPU and wall-clock time.
+- `logs/2026-12-21/verify.log` (current verifier) and `logs/verify.log` (earlier text): complete verifier run, with CPU and wall-clock time.
 - `logs/mutation_tests.log` (`GAP=/path/to/gap python3 test_verifier.py`): the verifier passes the
   unchanged certificate and fails, with the expected message, on 15 damaged copies (images exchanged,
   repeated value, file deleted, class or group dropped, group listed twice or moved to another class,
@@ -271,3 +307,9 @@ in `logs/export_*.log`) and 6 s for `gen_cert.py`.
 
 GAP 4.16.1 with SmallGrp 1.7.0 (verifier and export); Python 3.15.2 and nauty 2.9.3 (`dreadnaut`
 reports version 2.9301; generator only). Produced on 2026-12-09 by Claude (claude-fable-5-2) in Claude Code.
+
+On 21 December 2026 the wording of the verifier was changed (blocks instead of ~2-classes) and part 3 was made
+a required part. The certificate data, the control data and all computations of parts 0 to 2 are unchanged;
+the `SEP` lines of the new and the old transcripts are identical. The checksums of the changed files were
+renewed in `SHA256SUMS`, and the verifier, the negative tests, the second check of the bijections and the
+comparison with the earlier audit were run again (`logs/2026-12-21/`).

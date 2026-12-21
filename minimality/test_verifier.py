@@ -191,7 +191,7 @@ TESTS = [
     ("file cert/o72.txt deleted", m_missing_file, "FAIL", "COMPLETENESS ERROR: order 72"),
     ("last class of order 96 dropped", m_dropped_class, "FAIL", "COMPLETENESS ERROR: order 96"),
     ("one group of order 144 dropped", m_dropped_group, "FAIL", "COMPLETENESS ERROR: order 144"),
-    ("bijection withheld: (48,5) made its own ~2-class", m_split_class, "FAIL",
+    ("bijection withheld: (48,5) made a block of its own", m_split_class, "FAIL",
      "NOT SEPARATED: SmallGroup(48,4) and SmallGroup(48,5)"),
     ("false bijection between the two groups of order 72", m_false_merge, "FAIL", "BIJECTION ERROR: order 72"),
     ("bogus file cert/o6.txt", m_bogus_file, "FAIL", "COMPLETENESS ERROR: order 6"),
